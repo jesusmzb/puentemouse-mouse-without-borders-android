@@ -22,7 +22,9 @@ final class Settings {
     private Settings() { }
 
     static final String HOST = "host", PC_NAME = "pc_name", PORT = "port", LAYOUT = "layout", NAME = "name",
-            MACHINE_ID = "machine_id", ONBOARDED = "onboarded", CONSENT = "a11y_consent", EDGE_SWITCH = "edge_switch";
+            MACHINE_ID = "machine_id", ONBOARDED = "onboarded", CONSENT = "a11y_consent", EDGE_SWITCH = "edge_switch",
+            MATRIX = "matrix", MATRIX_ONE_ROW = "matrix_one_row", MATRIX_CIRCLE = "matrix_circle",
+            LEARNED_SIDE = "learned_side", SIDE = "tablet_side", PAD_ALPHA = "pad_alpha";
     private static final String KEY_ENC = "key_enc", KEY_PLAIN_OLD = "key";
     private static final String KS_ALIAS = "mwb_security_key";
 

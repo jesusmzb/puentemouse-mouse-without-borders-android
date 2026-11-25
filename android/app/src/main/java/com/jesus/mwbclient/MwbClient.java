@@ -36,6 +36,8 @@ final class MwbClient {
         void onClipboardText(String text);
         /** El PC pide pasar el control a la máquina nextId (al tablet cuando el puntero sale por su borde). */
         default void onNextMachine(int nextId, int x, int y) { }
+        /** Llegó la matriz de equipos (el PC sólo la manda cuando cambia). */
+        default void onMatrix(String[] matrix, boolean oneRow, boolean circle) { }
     }
 
     private final String host;
@@ -320,6 +322,7 @@ final class MwbClient {
                             matrixCircle = (t & Mwb.MATRIX_SWAP) != 0;
                             matrixOneRow = (t & Mwb.MATRIX_TWO_ROW) == 0;
                             Log.i(TAG, "matriz: " + String.join(" | ", matrix) + (matrixCircle ? " (circular)" : ""));
+                            listener.onMatrix(matrix.clone(), matrixOneRow, matrixCircle);
                         }
                     }
                 }
@@ -480,6 +483,13 @@ final class MwbClient {
         else if (dir == 'U') target = row == 1 ? me - 2 : (matrixCircle ? me + 2 : -1);
         if (target < 0 || idOf(mc[target]) == 0) return null;
         return mc[target];
+    }
+
+    /** Matriz guardada de una conexión anterior. */
+    void restoreMatrix(String[] m, boolean oneRow, boolean circle) {
+        for (int i = 0; i < 4 && i < m.length; i++) matrix[i] = m[i];
+        matrixOneRow = oneRow;
+        matrixCircle = circle;
     }
 
     /**

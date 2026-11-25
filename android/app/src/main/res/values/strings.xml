@@ -152,6 +152,15 @@
     <string name="pad_title_tablet">Touchpad · tablet</string>
     <string name="pad_keyboard">Escribir en el PC con el teclado del tablet</string>
     <string name="pad_close">Cerrar el touchpad flotante</string>
+    <string name="pad_opacity">Transparencia del touchpad</string>
+    <string name="pad_opacity_label">Opacidad</string>
+    <string name="home_side">Posición del tablet respecto al PC</string>
+    <string name="side_auto">Automática</string>
+    <string name="side_pc_left">A la izquierda del PC</string>
+    <string name="side_pc_right">A la derecha del PC</string>
+    <string name="side_pc_top">Encima del PC</string>
+    <string name="side_pc_bottom">Debajo del PC</string>
+    <string name="home_side_help">Automática: la que tenga Mouse Without Borders. Cámbiala si el puntero no cruza por el lado correcto.</string>
     <string name="pad_resize">Arrastra para cambiar el tamaño</string>
     <string name="home_control_full">Pantalla completa</string>
     <string name="home_control_floating">Touchpad flotante</string>

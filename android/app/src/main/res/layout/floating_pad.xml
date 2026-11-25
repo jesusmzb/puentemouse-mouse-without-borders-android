@@ -31,6 +31,14 @@
                 android:textAppearance="?attr/textAppearanceTitleSmall" />
 
             <ImageButton
+                android:id="@+id/padOpacityButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/pad_opacity"
+                android:src="@drawable/ic_opacity" />
+
+            <ImageButton
                 android:id="@+id/padKeyboard"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -47,6 +55,32 @@
                 android:src="@drawable/ic_close" />
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/padOpacityRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/pad_opacity_label"
+                android:textAppearance="?attr/textAppearanceLabelLarge" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/padOpacity"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:contentDescription="@string/pad_opacity"
+                android:stepSize="0.05"
+                android:valueFrom="0.2"
+                android:valueTo="1.0" />
+        </LinearLayout>
+
         <view
             class="com.jesus.mwbclient.ControlActivity$TouchpadView"
             android:id="@+id/padSurface"
@@ -61,10 +95,11 @@
     <!-- esquina: arrastrar para cambiar el tamaño -->
     <ImageView
         android:id="@+id/padResize"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:layout_gravity="bottom|end"
+        android:background="@drawable/resize_handle_bg"
         android:contentDescription="@string/pad_resize"
-        android:padding="8dp"
+        android:padding="14dp"
         android:src="@drawable/ic_resize" />
 </FrameLayout>

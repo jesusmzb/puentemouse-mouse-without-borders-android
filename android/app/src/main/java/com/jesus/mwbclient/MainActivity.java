@@ -89,6 +89,7 @@ public class MainActivity extends AppCompatActivity {
         edge.setChecked(Settings.prefs(this).getBoolean(Settings.EDGE_SWITCH, true));
         edge.setOnCheckedChangeListener((b2, on) -> { Settings.prefs(this).edit().putBoolean(Settings.EDGE_SWITCH, on).apply(); MwbService.onControlEnded(); });
         setupLayoutPicker();
+        setupSidePicker();
         if (BuildConfig.DEBUG) setupDebugLogging();
     }
 
@@ -216,6 +217,23 @@ public class MainActivity extends AppCompatActivity {
             Settings.prefs(this).edit().putString(Settings.LAYOUT, KeyTranslator.LAYOUT_IDS[pos]).apply();
             MwbService s = MwbService.instance;
             if (s != null) s.applyLayout();
+        });
+    }
+
+    /** Posición del tablet: A automática, o el borde del PC que lleva al tablet (R = a la derecha del PC…). */
+    private void setupSidePicker() {
+        AutoCompleteTextView view = findViewById(R.id.sideValue);
+        String[] ids = {"A", "R", "L", "U", "D"};
+        String[] names = {getString(R.string.side_auto), getString(R.string.side_pc_right), getString(R.string.side_pc_left),
+                getString(R.string.side_pc_top), getString(R.string.side_pc_bottom)};
+        view.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names));
+        String cur = Settings.prefs(this).getString(Settings.SIDE, "A");
+        int idx = 0;
+        for (int i = 0; i < ids.length; i++) if (ids[i].equals(cur)) idx = i;
+        view.setText(names[idx], false);
+        view.setOnItemClickListener((p, v, pos, id) -> {
+            Settings.prefs(this).edit().putString(Settings.SIDE, ids[pos]).apply();
+            MwbService.onControlEnded();   // recoloca la franja del borde
         });
     }
 

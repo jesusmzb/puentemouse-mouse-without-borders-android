@@ -137,6 +137,11 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
         offlineCount = 0;
         client = new MwbClient(this, host, Settings.port(this), key,
                 Settings.deviceName(this), Settings.machineId(this), this);
+        String savedMatrix = Settings.prefs(this).getString(Settings.MATRIX, null);
+        if (savedMatrix != null) {
+            client.restoreMatrix(savedMatrix.split("\\|", -1), Settings.prefs(this).getBoolean(Settings.MATRIX_ONE_ROW, true),
+                    Settings.prefs(this).getBoolean(Settings.MATRIX_CIRCLE, false));
+        }
         client.start();
     }
 
@@ -236,7 +241,7 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
 
     private void updateEdge() {
         MwbClient c = client;
-        char side = c != null && c.isConnected() ? c.sideFromPc() : 0;
+        char side = c != null && c.isConnected() ? currentSide() : 0;
         char tabletEdge = side == 'R' ? 'L' : side == 'L' ? 'R' : side == 'D' ? 'U' : side == 'U' ? 'D' : 0;
         boolean want = tabletEdge != 0 && ControlActivity.active == null
                 && Settings.prefs(this).getBoolean(Settings.EDGE_SWITCH, true);
@@ -323,11 +328,12 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
     /** Lado del tablet que da al PC ('L','R','U','D') o 0. */
     private char tabletEdgeTowardPc() {
         MwbClient c = client;
-        char side = c != null && c.isConnected() ? c.sideFromPc() : 0;
+        char side = c != null && c.isConnected() ? currentSide() : 0;
         return side == 'R' ? 'L' : side == 'L' ? 'R' : side == 'D' ? 'U' : side == 'U' ? 'D' : 0;
     }
 
     private void enterTabletFromPc(int ux, int uy) {
+        learnSide(clamp(ux / 65535f, 0, 1), clamp(uy / 65535f, 0, 1));
         char e = tabletEdgeTowardPc();
         float fx = clamp(ux / 65535f, 0, 1), fy = clamp(uy / 65535f, 0, 1);
         cx = e == 'L' ? 2 : e == 'R' ? sw - 3 : fx * (sw - 1);
@@ -417,11 +423,38 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
     /** Cambió la distribución de teclado elegida. */
     void applyLayout() { main.post(() -> keys.setLayout(Settings.layout(this))); }
 
-    /** Side of the PC screen that leads to this tablet ('L','R','U','D') or 0. */
+    @Override
+    public void onMatrix(String[] matrix, boolean oneRow, boolean circle) {
+        Settings.prefs(this).edit().putString(Settings.MATRIX, String.join("|", matrix))
+                .putBoolean(Settings.MATRIX_ONE_ROW, oneRow).putBoolean(Settings.MATRIX_CIRCLE, circle).apply();
+    }
+
+    /** Borde del PC por el que se llega al tablet ('L','R','U','D') o 0. */
     static char sideFromPc() {
         MwbService s = instance;
-        MwbClient c = s == null ? null : s.client;
-        return c == null || !c.isConnected() ? 0 : c.sideFromPc();
+        return s == null ? 0 : s.currentSide();
+    }
+
+    /** Ajuste manual > matriz de Mouse Without Borders > lo aprendido al entrar el puntero del PC. */
+    char currentSide() {
+        String manual = Settings.prefs(this).getString(Settings.SIDE, "A");
+        if (manual.length() == 1 && "LRUD".contains(manual)) return manual.charAt(0);
+        MwbClient c = client;
+        char side = c != null ? c.sideFromPc() : 0;
+        if (side != 0) return side;
+        String learned = Settings.prefs(this).getString(Settings.LEARNED_SIDE, "");
+        return learned.length() == 1 ? learned.charAt(0) : 0;
+    }
+
+    /** El puntero del PC entró al tablet: por dónde entró dice de qué lado está el tablet. */
+    private void learnSide(float fx, float fy) {
+        char side = fx <= 0.03f ? 'R' : fx >= 0.97f ? 'L' : fy <= 0.03f ? 'D' : fy >= 0.97f ? 'U' : 0;
+        if (side == 0) return;
+        String old = Settings.prefs(this).getString(Settings.LEARNED_SIDE, "");
+        if (!old.equals(String.valueOf(side))) {
+            Settings.prefs(this).edit().putString(Settings.LEARNED_SIDE, String.valueOf(side)).apply();
+            Log.i(TAG, "lado aprendido: el tablet está en el borde " + side + " del PC");
+        }
     }
 
     /**
@@ -511,7 +544,9 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
     // ---------------------------------------------------------------- mouse
 
     private void mouse(int x, int y, int flags, int wheel, int src) {
+        boolean first = !active;
         if (!active) activate();
+        if (first && Math.abs(x) < Mwb.MOVE_MOUSE_RELATIVE) learnSide(x / 65535f, y / 65535f);
         if (Math.abs(x) >= Mwb.MOVE_MOUSE_RELATIVE && Math.abs(y) >= Mwb.MOVE_MOUSE_RELATIVE) {
             if (flags == Mwb.WM_MOUSEMOVE) {
                 float dx = x < 0 ? x + Mwb.MOVE_MOUSE_RELATIVE : x - Mwb.MOVE_MOUSE_RELATIVE;

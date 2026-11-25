@@ -57,7 +57,18 @@ final class FloatingPad {
         if (root != null) return;
         Context themed = DynamicColors.wrapContextIfAvailable(new ContextThemeWrapper(service, R.style.Theme_PuenteMouse));
         root = LayoutInflater.from(themed).inflate(R.layout.floating_pad, null);
-        root.setAlpha(0.88f);
+        float alpha = Settings.prefs(service).getFloat(Settings.PAD_ALPHA, 0.55f);
+        root.setAlpha(alpha);
+        com.google.android.material.slider.Slider opacity = root.findViewById(R.id.padOpacity);
+        opacity.setValue(Math.round(alpha * 20) / 20f);
+        opacity.addOnChangeListener((sl, v, fromUser) -> {
+            root.setAlpha(v);
+            Settings.prefs(service).edit().putFloat(Settings.PAD_ALPHA, v).apply();
+        });
+        root.findViewById(R.id.padOpacityButton).setOnClickListener(v -> {
+            View row = root.findViewById(R.id.padOpacityRow);
+            row.setVisibility(row.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+        });
         pad = root.findViewById(R.id.padSurface);
         keys = new KeyForwarder(client, Settings.layout(service));
         title = root.findViewById(R.id.padTitle);
@@ -129,8 +140,8 @@ final class FloatingPad {
 
     private void clampToScreen() {
         int sw = service.getResources().getDisplayMetrics().widthPixels, sh = service.getResources().getDisplayMetrics().heightPixels;
-        lp.width = Math.max((int) (220 * d), Math.min(lp.width, sw));
-        lp.height = Math.max((int) (170 * d), Math.min(lp.height, sh));
+        lp.width = Math.max((int) (200 * d), Math.min(lp.width, sw));
+        lp.height = Math.max((int) (150 * d), Math.min(lp.height, sh));
         lp.x = Math.max(0, Math.min(lp.x, sw - (int) (80 * d)));
         lp.y = Math.max(0, Math.min(lp.y, sh - (int) (60 * d)));
     }
