@@ -72,7 +72,7 @@
     <string name="perm_title">Permite que el PC controle el tablet</string>
     <string name="perm_body">Para que el mouse y el teclado de tu PC funcionen aquí, PuenteMouse necesita el permiso de accesibilidad de Android.</string>
     <string name="disclosure_title">Cómo usa PuenteMouse la accesibilidad</string>
-    <string name="disclosure_body">PuenteMouse usa la API de accesibilidad de Android solo para que tu PC controle este tablet. Con este permiso:\n\n• Dibuja un puntero en la pantalla y convierte los clics y movimientos del mouse en toques y gestos.\n• Escribe en el campo de texto activo lo que tecleas en el PC.\n• Lee el texto que seleccionas al copiar, para enviarlo al portapapeles de tu PC.\n\nPuenteMouse solo se comunica, cifrado, con el PC que elegiste en tu red local. No recopila, guarda ni comparte tus datos con nadie, y no usa este permiso para nada más.</string>
+    <string name="disclosure_body">PuenteMouse usa la API de accesibilidad de Android solo para que tu PC controle este tablet. Con este permiso:\n\n• Dibuja un puntero en la pantalla y convierte los clics y movimientos del mouse en toques y gestos.\n• Escribe en el campo de texto activo lo que tecleas en el PC.\n• Lee el texto que seleccionas al copiar, para enviarlo al portapapeles de tu PC.\n• Recibe las teclas de un teclado físico conectado al tablet, solo para detectar el atajo Ctrl + Alt + P y, mientras controlas el PC, enviárselas.\n\nPuenteMouse solo se comunica, cifrado, con el PC que elegiste en tu red local. No recopila, guarda ni comparte tus datos con nadie, y no usa este permiso para nada más.</string>
     <string name="disclosure_accept">Aceptar y continuar</string>
     <string name="disclosure_decline">Ahora no</string>
     <string name="disclosure_read">Leer cómo se usa</string>
@@ -135,6 +135,18 @@
     <string name="layout_latam">Español (Latinoamérica)</string>
     <string name="layout_spain">Español (España)</string>
     <string name="layout_us">Inglés (EE. UU.)</string>
+
+    <!-- control inverso: el tablet controla el PC -->
+    <string name="control_title">Controlando tu PC</string>
+    <string name="control_hint">Usa la pantalla como touchpad: desliza un dedo para mover el puntero, toca para hacer clic, toca con dos dedos para el clic derecho y desliza con dos dedos para desplazarte. Toca dos veces y arrastra para mover cosas. El mouse y el teclado conectados al tablet también funcionan. %1$s</string>
+    <string name="control_side">Para volver al tablet, lleva el puntero al borde %1$s de la pantalla del PC, o toca Salir.</string>
+    <string name="control_side_unknown">Para volver al tablet, toca Salir.</string>
+    <string name="control_not_connected">No hay conexión con el PC. Vuelve atrás y comprueba la conexión.</string>
+    <string name="control_keyboard">Teclado</string>
+    <string name="control_exit">Salir</string>
+    <string name="control_pad_desc">Touchpad para controlar el PC</string>
+    <string name="home_control">Controlar el PC desde el tablet</string>
+    <string name="home_control_sub">Usa la pantalla del tablet como touchpad, o el mouse y el teclado conectados al tablet. Atajo desde cualquier app: Ctrl + Alt + P en un teclado físico.</string>
 
     <!-- estados de conexión (los usa el servicio) -->
     <string name="st_preparing">Preparando la conexión…</string>

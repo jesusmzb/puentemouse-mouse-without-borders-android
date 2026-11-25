@@ -1,6 +1,6 @@
 <p align="center"><img src="play/icon-512.png" width="96" alt=""></p>
 
-# PuenteMouse — cliente Android de Mouse Without Borders
+# PuenteMouse — cliente no oficial de Mouse Without Borders para Android
 
 **Usa el mouse, el teclado y el portapapeles de tu PC con Windows en tu tablet o teléfono Android.**
 Compatible con [Mouse Without Borders](https://learn.microsoft.com/windows/powertoys/mouse-without-borders) de Microsoft PowerToys: lleva el puntero al borde de la pantalla del PC y pasa al tablet. Sin cables, sin programas extra en el PC y sin cuentas.
@@ -12,6 +12,7 @@ _Use your Windows PC's mouse, keyboard and clipboard on your Android tablet. Joi
 - Clic = toque, mantener = pulsación larga, arrastrar = deslizar en tiempo real, rueda = desplazar, Ctrl + rueda = zoom.
 - Teclado del PC con ñ, acentos y AltGr (español de Latinoamérica, español de España, inglés de EE. UU.).
 - Portapapeles de texto en los dos sentidos.
+- **Control inverso:** el modo «Controlar el PC» convierte la pantalla del tablet en un touchpad (tocar = clic, dos dedos = clic derecho y desplazamiento, tocar dos veces y arrastrar = arrastrar) y envía al PC el mouse y el teclado conectados al tablet. Se vuelve al tablet llevando el puntero del PC a su borde. Atajo desde cualquier app con un teclado físico: Ctrl + Alt + P.
 - Desplazamiento suave con dos dedos en el touchpad del PC.
 - Atajos: Esc = Atrás, Win o Win+D = Inicio, Alt+Tab o Win+Tab = Recientes, F1 o Win+N = Notificaciones, F2 o Win+A = Ajustes rápidos, ImprPant o Win+Shift+S = captura, teclas de volumen y multimedia.
 - Asistente de primer inicio: encuentra el PC en la WiFi, comprueba la clave y explica el permiso que pide.
@@ -39,7 +40,7 @@ Mouse Without Borders no tiene una API pública; PuenteMouse implementa su proto
 - Mouse: coordenadas 0..65535 y mensajes `WM_*`. Teclado: códigos VK de Windows, traducidos con tablas generadas por `tools/KeymapGen` (ToUnicodeEx). Portapapeles: `"TXT"` + texto en UTF-16LE comprimido con Deflate, en trozos de 48 bytes.
 - El PC se encuentra probando el puerto 15101 en la subred y preguntando el nombre por NetBIOS.
 
-Limitaciones: solo texto en el portapapeles (no imágenes ni archivos); el dispositivo es controlado, no controla a otros equipos.
+Limitaciones: solo texto en el portapapeles (no imágenes ni archivos). Android no deja a una app capturar el mouse ni los toques fuera de su propia pantalla, así que el tablet solo controla el PC con el modo «Controlar el PC» abierto. Los gestos de tres dedos del touchpad del PC (vista de tareas) los procesa Windows y no llegan.
 
 ## Compilar
 

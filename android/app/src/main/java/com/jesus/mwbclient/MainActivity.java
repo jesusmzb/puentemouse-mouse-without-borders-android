@@ -44,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (BuildConfig.DEBUG && b == null) applyDebugExtras(getIntent());
+        if (BuildConfig.DEBUG && getIntent().getBooleanExtra("open_control", false)) startActivity(new Intent(this, ControlActivity.class));
         if (!Settings.onboarded(this)) {
             startActivity(new Intent(this, OnboardingActivity.class));
             finish();
@@ -79,6 +80,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.rowPc).setOnClickListener(v -> step(OnboardingActivity.FIND));
         findViewById(R.id.rowKey).setOnClickListener(v -> step(OnboardingActivity.KEY));
         findViewById(R.id.rowName).setOnClickListener(v -> changeName());
+        findViewById(R.id.controlCard).setOnClickListener(v -> startActivity(new Intent(this, ControlActivity.class)));
         setupLayoutPicker();
         if (BuildConfig.DEBUG) setupDebugLogging();
     }
@@ -231,6 +233,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (BuildConfig.DEBUG) applyDebugExtras(intent);
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("open_control", false)) startActivity(new Intent(this, ControlActivity.class));
         setIntent(new Intent(intent).replaceExtras(new Bundle()));
     }
 

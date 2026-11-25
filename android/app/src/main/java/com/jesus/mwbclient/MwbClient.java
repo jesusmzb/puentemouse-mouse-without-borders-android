@@ -34,6 +34,8 @@ final class MwbClient {
         void onHideMouse();
         void onMachineSwitched();
         void onClipboardText(String text);
+        /** El PC pide pasar el control a la máquina nextId (al tablet cuando el puntero sale por su borde). */
+        default void onNextMachine(int nextId) { }
     }
 
     private final String host;
@@ -93,6 +95,7 @@ final class MwbClient {
         }
         closeSocket();
         if (beat != null) beat.cancel(true);
+        out.shutdown();
         timer.shutdownNow();
         if (thread != null) thread.interrupt();
     }
@@ -287,6 +290,9 @@ final class MwbClient {
             case Mwb.KEYBOARD:
                 if (forMe) listener.onKeyboard(p.vk(), p.keyFlags());
                 break;
+            case Mwb.NEXT_MACHINE:
+                if (des == machineId) listener.onNextMachine(p.wheel());
+                break;
             case Mwb.HIDE_MOUSE:
                 listener.onHideMouse();
                 break;
@@ -368,6 +374,47 @@ final class MwbClient {
             closeSocket();
             return false;
         }
+    }
+
+    // ---------------------------------------------------------------- control inverso: tablet → PC
+
+    private final java.util.concurrent.ExecutorService out = java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    /** Envía en segundo plano (desde la interfaz no se puede usar la red). */
+    private void post(Mwb.Packet p) {
+        if (!trusted || pcId == 0) return;
+        try { out.execute(() -> send(p)); } catch (Exception ignored) { }
+    }
+
+    private static int rel(int d) { return d >= 0 ? d + Mwb.MOVE_MOUSE_RELATIVE : d - Mwb.MOVE_MOUSE_RELATIVE; }
+
+    /**
+     * Movimiento relativo del puntero del PC (como el modo "mover el mouse de forma relativa"):
+     * el PC mueve su puntero y, si sale por un borde con vecino, devuelve NextMachine.
+     */
+    void sendMouseMove(int dx, int dy) {
+        Mwb.Packet p = new Mwb.Packet(Mwb.MOUSE, pcId);
+        p.x(rel(dx));
+        p.y(rel(dy));
+        p.putInt(28, Mwb.WM_MOUSEMOVE);
+        post(p);
+    }
+
+    /** Botón o rueda en la posición actual del puntero del PC. */
+    void sendMouseEvent(int wm, int wheel) {
+        Mwb.Packet p = new Mwb.Packet(Mwb.MOUSE, pcId);
+        p.x(Mwb.MOVE_MOUSE_RELATIVE);
+        p.y(Mwb.MOVE_MOUSE_RELATIVE);
+        p.wheel(wheel);
+        p.putInt(28, wm);
+        post(p);
+    }
+
+    void sendKey(int vk, boolean up, boolean extended) {
+        Mwb.Packet p = new Mwb.Packet(Mwb.KEYBOARD, pcId);
+        p.putInt(24, vk);
+        p.putInt(28, (up ? Mwb.LLKHF_UP : 0) | (extended ? Mwb.LLKHF_EXTENDED : 0));
+        post(p);
     }
 
     /** Envía texto al portapapeles del PC (paquetes ClipboardText + ClipboardDataEnd). */

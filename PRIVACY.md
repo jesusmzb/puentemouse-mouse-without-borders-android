@@ -17,6 +17,7 @@ PuenteMouse es una app para Android que permite controlar un tablet o un teléfo
 | Dirección IP y nombre de tu PC | Conectarse a tu PC | Solo en el dispositivo |
 | Clave de seguridad de Mouse Without Borders | Cifrar la conexión con tu PC | Solo en el dispositivo, cifrada con el almacén de claves de Android |
 | Nombre del dispositivo en Mouse Without Borders | Que tu PC lo reconozca | Solo en el dispositivo |
+| Movimientos, clics y teclas en el modo «Controlar el PC» | Controlar tu PC desde el dispositivo | No se guardan: se envían directamente a tu PC |
 | Texto copiado (portapapeles) | Compartirlo entre el dispositivo y tu PC cuando copias algo | No se guarda: se envía directamente a tu PC |
 
 ## Búsqueda del PC en la red
@@ -29,7 +30,8 @@ PuenteMouse usa la API de accesibilidad de Android **solo** para que tu PC contr
 
 - dibujar un puntero en la pantalla y convertir los clics y movimientos del mouse en toques y gestos;
 - escribir en el campo de texto activo lo que tecleas en el PC;
-- leer el texto que seleccionas al copiar, para enviarlo al portapapeles de tu PC.
+- leer el texto que seleccionas al copiar, para enviarlo al portapapeles de tu PC;
+- recibir las teclas de un teclado físico conectado al dispositivo, solo para detectar el atajo Ctrl + Alt + P y, mientras usas el modo «Controlar el PC», enviarlas a tu PC. No se guardan ni se registran.
 
 La app pide tu consentimiento explícito antes de que actives este permiso. No usa la accesibilidad para recopilar datos, mostrar anuncios ni para ningún otro fin. Puedes desactivarla cuando quieras en Ajustes › Accesibilidad.
 

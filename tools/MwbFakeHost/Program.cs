@@ -209,6 +209,41 @@ if (field != null)
     s.Send(new Pkt { Type = 50, Des = tabletId }); // HideMouse
     Thread.Sleep(500);
     Check("HideMouse → el control vuelve al PC", LogHas("el control volvió al PC"));
+
+    // ---------------------------------------------------------------- 8. control inverso: tablet → PC
+    Console.WriteLine("8) el tablet controla el PC");
+    s.Clear();
+    Shell("am start --activity-clear-top --activity-single-top -n com.jesus.mwbclient/.MainActivity --ez open_control true");
+    Thread.Sleep(1500);
+    Shell($"input swipe {sw / 2} {sh / 2} {sw / 2 + 300} {sh / 2 + 100} 300");
+    Thread.Sleep(500);
+    var pcMoves = s.Drain(p => p.Type == 123 && p.Flags == 0x200);
+    long sumX = pcMoves.Sum(p => (long)(p.X < 0 ? p.X + 100000 : p.X - 100000));
+    long sumY = pcMoves.Sum(p => (long)(p.Y < 0 ? p.Y + 100000 : p.Y - 100000));
+    Check("touchpad: el dedo mueve el puntero del PC (relativo)", pcMoves.Count >= 3 && sumX > 100 && sumY > 20 && pcMoves.All(p => p.Des == HostIdPublic),
+        $"{pcMoves.Count} paquetes, total {sumX},{sumY}");
+    Thread.Sleep(400);
+    Shell($"input tap {sw / 2} {sh / 2}");
+    Thread.Sleep(600);
+    var clicks = s.Drain(p => p.Type == 123 && (p.Flags == 0x201 || p.Flags == 0x202));
+    Check("tocar = clic izquierdo en el PC", clicks.Count == 2 && clicks[0].Flags == 0x201 && clicks[1].Flags == 0x202, string.Join(",", clicks.Select(p => p.Flags.ToString("X"))));
+    s.Clear();
+    Shell("input text Hola@");
+    Thread.Sleep(800);
+    var ks = s.Drain(p => p.Type == 122);
+    string seq = string.Join(" ", ks.Select(p => (p.KFlags & 0x80) != 0 ? "-" + p.Vk.ToString("X2") : "+" + p.Vk.ToString("X2")));
+    // H mayúscula = Shift+H; @ en latinoamericano = Ctrl izq + Alt der + Q (AltGr)
+    Check("teclado del tablet → teclas de Windows según el teclado del PC",
+        seq.Contains("+A0 +48 -48 -A0") && seq.Contains("+4F -4F") && seq.Contains("+A2 +A5 +51 -51 -A5 -A2"), seq);
+    s.Send(new Pkt { Type = 121, Des = tabletId, X = 300, Y = 30000, Wheel = (int)tabletId }); // NextMachine → tablet
+    Thread.Sleep(1200);
+    Check("el PC devuelve el control al tablet (borde)", LogHas("el PC devuelve el control al tablet") && !Top().Contains("ControlActivity"), LastLog("devuelve"));
+    Shell("input keycombination KEYCODE_CTRL_LEFT KEYCODE_ALT_LEFT KEYCODE_P");
+    Thread.Sleep(1500);
+    // Android no pasa las teclas inyectadas por adb al filtro de accesibilidad: el atajo se prueba con un teclado físico.
+    Console.WriteLine("  [MANUAL] Ctrl+Alt+P con un teclado físico conectado al tablet" + (LogHas("Ctrl+Alt+P") ? " — funcionó" : ""));
+    Shell("input keyevent KEYCODE_BACK");
+    Thread.Sleep(500);
 }
 
 s.Dispose();
@@ -246,6 +281,8 @@ static string Adb(string a)
 }
 
 // ================================================================= protocolo (como PowerToys)
+
+static partial class Program { public const uint HostIdPublic = 424242; }
 
 sealed class Pkt
 {
@@ -361,6 +398,18 @@ sealed class Session : IDisposable
     }
 
     public void ClearClip() { lock (received) clip = null; }
+
+    public void Clear() { lock (received) received.Clear(); }
+
+    public List<Pkt> Drain(Func<Pkt, bool> f)
+    {
+        lock (received)
+        {
+            var l = received.Where(f).ToList();
+            received.RemoveAll(p => f(p));
+            return l;
+        }
+    }
 
     public string? WaitClip(int ms)
     {

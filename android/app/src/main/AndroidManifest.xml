@@ -34,6 +34,14 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".ControlActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:screenOrientation="unspecified"
+            android:windowSoftInputMode="adjustNothing" />
+
         <service
             android:name=".MwbService"
             android:exported="true"

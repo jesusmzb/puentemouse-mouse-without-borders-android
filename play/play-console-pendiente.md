@@ -5,7 +5,7 @@ Estas tareas solo las puede hacer el titular de la cuenta de desarrollador.
 ## 1. Cuenta y app
 1. Crea o usa tu cuenta de desarrollador de Google Play (pago único de 25 USD y verificación de identidad).
    Las cuentas personales nuevas tienen que hacer una **prueba cerrada con al menos 12 testers durante 14 días** antes de poder publicar en producción.
-2. Crea la app: nombre «PuenteMouse: mouse sin bordes», idioma predeterminado Español, tipo App, gratis.
+2. Crea la app: nombre «PuenteMouse: cliente MWB», idioma predeterminado Español, tipo App, gratis.
 3. Activa la **firma de apps de Google Play** (recomendado) y sube `app-release.aab`. Tu clave de `signing/release.jks` quedará como clave de subida.
 
 ## 2. Contenido de la app (Política › Contenido de la app)
@@ -23,7 +23,8 @@ Estas tareas solo las puede hacer el titular de la cuenta de desarrollador.
 > - dispatchGesture: convierte clics, arrastres y rueda del mouse del PC en toques y gestos;
 > - superposición TYPE_ACCESSIBILITY_OVERLAY: dibuja el puntero del mouse;
 > - AccessibilityInputConnection (flagInputMethodEditor): escribe en el campo activo lo que el usuario teclea en su PC;
-> - eventos de selección de texto y clic: leen solo el texto que el usuario selecciona y copia, para enviarlo al portapapeles de su PC.
+> - eventos de selección de texto y clic: leen solo el texto que el usuario selecciona y copia, para enviarlo al portapapeles de su PC;
+> - filtrado de teclas (flagRequestFilterKeyEvents): solo teclas de un teclado físico, para el atajo Ctrl+Alt+P que abre el modo «Controlar el PC» y, con ese modo abierto, para enviar las teclas al PC del usuario. No se guardan.
 > Antes de pedir el permiso, la app muestra una divulgación destacada con aceptación explícita. No se recopilan ni se comparten datos; la comunicación es cifrada y solo con el PC que el usuario configura.
 
 ### Instrucciones para la revisión

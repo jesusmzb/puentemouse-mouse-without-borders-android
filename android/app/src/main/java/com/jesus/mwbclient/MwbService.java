@@ -197,6 +197,47 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
         }
     }
 
+    /** Cliente conectado, para el modo "Controlar el PC" (o null). */
+    static MwbClient connectedClient() {
+        MwbService s = instance;
+        MwbClient c = s == null ? null : s.client;
+        return c != null && c.isConnected() ? c : null;
+    }
+
+    /** Al empezar a controlar el PC, el tablet deja de estar controlado. */
+    static void onControlStarted() {
+        MwbService s = instance;
+        if (s != null) s.main.post(s::deactivate);
+    }
+
+    @Override
+    public void onNextMachine(int nextId) {
+        MwbClient c = client;
+        if (c != null && nextId == c.machineId()) {
+            Log.i(TAG, "el PC devuelve el control al tablet");
+            ControlActivity.backToTablet();
+        }
+    }
+
+    /**
+     * Teclado físico: Ctrl + Alt + P abre "Controlar el PC" desde cualquier app; con esa pantalla
+     * abierta, las teclas van al PC antes de que Android aplique sus propios atajos.
+     */
+    @Override
+    protected boolean onKeyEvent(KeyEvent e) {
+        if (BuildConfig.DEBUG) Log.i(TAG, "onKeyEvent " + e);
+        ControlActivity ca = ControlActivity.active;
+        if (ca != null) return ca.onFilteredKey(e);
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_P
+                && e.isCtrlPressed() && e.isAltPressed() && connectedClient() != null) {
+            startActivity(new android.content.Intent(this, ControlActivity.class)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            event("Ctrl+Alt+P → controlar el PC");
+            return true;
+        }
+        return false;
+    }
+
     /** No hay conexión en marcha (p. ej. faltaba el consentimiento cuando arrancó el servicio). */
     boolean isIdle() { return client == null; }
 
