@@ -1,0 +1,267 @@
+package com.jesus.mwbclient;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+/** Pantalla principal: estado de la conexión y ajustes. La primera vez abre el asistente. */
+public class MainActivity extends AppCompatActivity {
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private final Runnable tick = new Runnable() {
+        @Override public void run() { refresh(); h.postDelayed(this, 700); }
+    };
+    private ImageView statusIcon;
+    private CircularProgressIndicator statusProgress;
+    private TextView statusTitle, statusSub, pcValue, keyValue, nameValue;
+    private Button statusAction;
+    private View tryField;
+    private String lastScreenLogged = "";
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        if (BuildConfig.DEBUG && b == null) applyDebugExtras(getIntent());
+        if (!Settings.onboarded(this)) {
+            startActivity(new Intent(this, OnboardingActivity.class));
+            finish();
+            return;
+        }
+        setContentView(R.layout.activity_main);
+        limitWidth();
+        MaterialToolbar tb = findViewById(R.id.toolbar);
+        tb.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.menu_wizard) {
+                Settings.prefs(this).edit().putBoolean(Settings.ONBOARDED, false).apply();
+                startActivity(new Intent(this, OnboardingActivity.class));
+                finish();
+            } else if (id == R.id.menu_privacy) {
+                open(getString(R.string.privacy_url));
+            } else if (id == R.id.menu_about) {
+                about();
+            }
+            return true;
+        });
+
+        statusIcon = findViewById(R.id.statusIcon);
+        statusProgress = findViewById(R.id.statusProgress);
+        statusTitle = findViewById(R.id.statusTitle);
+        statusSub = findViewById(R.id.statusSub);
+        statusAction = findViewById(R.id.statusAction);
+        pcValue = findViewById(R.id.pcValue);
+        keyValue = findViewById(R.id.keyValue);
+        nameValue = findViewById(R.id.nameValue);
+        tryField = findViewById(R.id.tryField);
+
+        findViewById(R.id.rowPc).setOnClickListener(v -> step(OnboardingActivity.FIND));
+        findViewById(R.id.rowKey).setOnClickListener(v -> step(OnboardingActivity.KEY));
+        findViewById(R.id.rowName).setOnClickListener(v -> changeName());
+        setupLayoutPicker();
+        if (BuildConfig.DEBUG) setupDebugLogging();
+    }
+
+    @Override protected void onResume() { super.onResume(); h.post(tick); }
+    @Override protected void onPause() { super.onPause(); h.removeCallbacks(tick); }
+
+    private void limitWidth() {
+        float d = getResources().getDisplayMetrics().density;
+        int max = (int) (720 * d);
+        if (getResources().getDisplayMetrics().widthPixels > max) {
+            View c = findViewById(R.id.content);
+            ViewGroup.LayoutParams lp = c.getLayoutParams();
+            lp.width = max;
+            c.setLayoutParams(lp);
+        }
+    }
+
+    private void step(int s) {
+        startActivity(new Intent(this, OnboardingActivity.class).putExtra(OnboardingActivity.EXTRA_ONLY_STEP, s));
+    }
+
+    private void open(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+    }
+
+    private void about() {
+        String version = BuildConfig.VERSION_NAME;
+        new MaterialAlertDialogBuilder(this)
+                .setIcon(R.mipmap.ic_launcher)
+                .setTitle(R.string.about_title)
+                .setMessage(getString(R.string.about_body, version) + "\n\n" + getString(R.string.about_author))
+                .setPositiveButton(R.string.done, null)
+                .setNeutralButton(R.string.about_source, (d, w) -> open(getString(R.string.source_url)))
+                .show();
+    }
+
+    // ---------------------------------------------------------------- estado
+
+    private void refresh() {
+        boolean perm = OnboardingActivity.accessibilityEnabled(this) && Settings.consent(this);
+        int st = MwbService.state;
+        statusAction.setVisibility(View.GONE);
+        statusProgress.setVisibility(View.GONE);
+        statusIcon.setVisibility(View.VISIBLE);
+        String pc = pcLabel();
+        if (!perm) {
+            setStatus(R.drawable.ic_error, getString(R.string.home_status_no_permission), getString(R.string.home_status_no_permission_sub));
+            action(R.string.home_action_permission, () -> step(OnboardingActivity.PERMISSION));
+        } else if (st == MwbClient.ST_CONNECTED && MwbService.controlled) {
+            setStatus(R.drawable.ic_check, getString(R.string.home_status_controlling), getString(R.string.home_status_connected_sub));
+        } else if (st == MwbClient.ST_CONNECTED) {
+            setStatus(R.drawable.ic_check, getString(R.string.home_status_connected, pc), getString(R.string.home_status_connected_sub));
+        } else if (st == MwbClient.ST_BAD_KEY) {
+            setStatus(R.drawable.ic_error, getString(R.string.home_status_bad_key), getString(R.string.home_status_bad_key_sub));
+            action(R.string.home_action_key, () -> step(OnboardingActivity.KEY));
+        } else if (st == MwbClient.ST_CONNECTING) {
+            statusIcon.setVisibility(View.GONE);
+            statusProgress.setVisibility(View.VISIBLE);
+            setStatus(0, getString(R.string.home_status_connecting), MwbService.status);
+        } else {
+            setStatus(R.drawable.ic_error, getString(R.string.home_status_offline), getString(R.string.home_status_offline_sub));
+            action(R.string.home_action_find, () -> step(OnboardingActivity.FIND));
+        }
+        String host = Settings.host(this);
+        pcValue.setText(pc.equals(host) ? host : pc + " · " + host);
+        keyValue.setText(Settings.securityKey(this).isEmpty() ? "—" : getString(R.string.home_key_set));
+        nameValue.setText(Settings.deviceName(this));
+        if (BuildConfig.DEBUG) logScreen();
+    }
+
+    private String pcLabel() {
+        String n = MwbService.pcName;
+        if (n == null || n.isEmpty()) n = Settings.prefs(this).getString(Settings.PC_NAME, "");
+        return n == null || n.isEmpty() ? Settings.host(this) : n;
+    }
+
+    private void setStatus(int icon, String title, String sub) {
+        if (icon != 0) statusIcon.setImageResource(icon);
+        if (!title.contentEquals(statusTitle.getText())) statusTitle.setText(title);
+        statusSub.setText(sub);
+        statusSub.setVisibility(sub == null || sub.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void action(int text, Runnable r) {
+        statusAction.setText(text);
+        statusAction.setOnClickListener(v -> r.run());
+        statusAction.setVisibility(View.VISIBLE);
+    }
+
+    // ---------------------------------------------------------------- ajustes
+
+    private void changeName() {
+        View v = LayoutInflater.from(this).inflate(R.layout.dialog_text, null);
+        TextInputLayout til = v.findViewById(R.id.til);
+        TextInputEditText et = v.findViewById(R.id.input);
+        til.setHint(R.string.key_name_title);
+        til.setHelperText(getString(R.string.key_name_help));
+        til.setCounterEnabled(true);
+        til.setCounterMaxLength(15);
+        et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        et.setText(Settings.deviceName(this));
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.key_name_title)
+                .setView(v)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.save, (d, w) -> {
+                    String n = Settings.sanitizeName(et.getText() == null ? "" : et.getText().toString());
+                    Settings.prefs(this).edit().putString(Settings.NAME, n).apply();
+                    MwbService s = MwbService.instance;
+                    if (s != null) s.reconnect();
+                    refresh();
+                })
+                .show();
+    }
+
+    private void setupLayoutPicker() {
+        AutoCompleteTextView view = findViewById(R.id.layoutValue);
+        String[] names = {getString(R.string.layout_latam), getString(R.string.layout_spain), getString(R.string.layout_us)};
+        view.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names));
+        String cur = Settings.layout(this);
+        int idx = 0;
+        for (int i = 0; i < KeyTranslator.LAYOUT_IDS.length; i++) if (KeyTranslator.LAYOUT_IDS[i].equals(cur)) idx = i;
+        view.setText(names[idx], false);
+        view.setOnItemClickListener((p, v, pos, id) -> {
+            Settings.prefs(this).edit().putString(Settings.LAYOUT, KeyTranslator.LAYOUT_IDS[pos]).apply();
+            MwbService s = MwbService.instance;
+            if (s != null) s.applyLayout();
+        });
+    }
+
+    // ---------------------------------------------------------------- sólo para la prueba automática (debug)
+
+    /** am start -n com.jesus.mwbclient/.MainActivity --es host IP --es key CLAVE [--es name X] [--ei port N] [--es layout LATAM] */
+    private void applyDebugExtras(Intent i) {
+        if (i == null || i.getExtras() == null || !i.hasExtra("host")) return;
+        android.content.SharedPreferences.Editor e = Settings.prefs(this).edit();
+        e.putString(Settings.HOST, i.getStringExtra("host"));
+        if (i.hasExtra("name")) e.putString(Settings.NAME, i.getStringExtra("name"));
+        if (i.hasExtra("port")) e.putInt(Settings.PORT, i.getIntExtra("port", Mwb.DEFAULT_BASE_PORT));
+        if (i.hasExtra("layout")) e.putString(Settings.LAYOUT, i.getStringExtra("layout"));
+        e.putBoolean(Settings.ONBOARDED, true).putBoolean(Settings.CONSENT, true).apply();
+        if (i.hasExtra("key")) Settings.setSecurityKey(this, i.getStringExtra("key"));
+        i.replaceExtras(new Bundle());
+        MwbService s = MwbService.instance;
+        if (s != null) s.reconnect();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (BuildConfig.DEBUG) applyDebugExtras(intent);
+        setIntent(new Intent(intent).replaceExtras(new Bundle()));
+    }
+
+    private void setupDebugLogging() {
+        ((TextView) tryField).addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence c, int a, int b2, int n) { }
+            @Override public void onTextChanged(CharSequence c, int a, int b2, int n) { }
+            @Override public void afterTextChanged(Editable e) { Log.i("MwbTouch", "campo=[" + e + "]"); }
+        });
+        tryField.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> logField());
+    }
+
+    private void logScreen() {
+        MwbService s = MwbService.instance;
+        String scr = s != null ? s.screenInfo() : "";
+        if (!scr.equals(lastScreenLogged)) {
+            lastScreenLogged = scr;
+            Log.i("MwbTouch", "pantalla=" + scr);
+            logField();
+        }
+    }
+
+    private void logField() {
+        int[] xy = new int[2];
+        tryField.getLocationOnScreen(xy);
+        Log.i("MwbTouch", "campo_centro=" + (xy[0] + tryField.getWidth() / 2) + "," + (xy[1] + tryField.getHeight() / 2));
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent e) {
+        if (BuildConfig.DEBUG) Log.i("MwbTouch", MotionEvent.actionToString(e.getActionMasked()) + " " + (int) e.getRawX() + "," + (int) e.getRawY());
+        return super.dispatchTouchEvent(e);
+    }
+}

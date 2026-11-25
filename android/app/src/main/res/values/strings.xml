@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PuenteMouse</string>
+    <string name="service_name">PuenteMouse</string>
+    <string name="service_desc">Permite que el mouse y el teclado de tu PC con Mouse Without Borders controlen este tablet por WiFi: dibuja un puntero, convierte los clics en toques, escribe en el campo activo y comparte el texto copiado con tu PC. No recopila ni envía datos a terceros.</string>
+
+    <!-- comunes -->
+    <string name="next">Siguiente</string>
+    <string name="back">Atrás</string>
+    <string name="skip">Omitir</string>
+    <string name="done">Listo</string>
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="change">Cambiar</string>
+    <string name="step_of">Paso %1$d de %2$d</string>
+
+    <!-- 1. bienvenida -->
+    <string name="welcome_title">Usa el mouse y el teclado de tu PC en este tablet</string>
+    <string name="welcome_body">PuenteMouse une el tablet a Mouse Without Borders de Microsoft PowerToys. Lleva el puntero al borde de la pantalla del PC y pasará al tablet.</string>
+    <string name="welcome_point_mouse">Clic para tocar, arrastra para deslizar y usa la rueda para desplazarte.</string>
+    <string name="welcome_point_keyboard">Escribe con el teclado del PC, con ñ y acentos.</string>
+    <string name="welcome_point_clipboard">Copia en un dispositivo y pega en el otro.</string>
+    <string name="welcome_note">Necesitas un PC con Windows y el tablet en la misma red WiFi. La configuración tarda unos 3 minutos.</string>
+    <string name="welcome_start">Empezar</string>
+    <string name="welcome_disclaimer">PuenteMouse es una app independiente, compatible con Mouse Without Borders. No está afiliada a Microsoft ni cuenta con su respaldo.</string>
+
+    <!-- 2. preparar el PC -->
+    <string name="pc_title">Prepara tu PC</string>
+    <string name="pc_body">Haz esto una sola vez en el PC con Windows:</string>
+    <string name="pc_step1">1. Instala Microsoft PowerToys. Es gratis y está en Microsoft Store.</string>
+    <string name="pc_step2">2. Abre PowerToys › Mouse Without Borders y activa la función.</string>
+    <string name="pc_step3">3. En esa misma pantalla busca «Clave de seguridad». La necesitarás enseguida. Si no tienes una, pulsa «Nueva clave».</string>
+    <string name="pc_tip">Si activaste «Usar servicio», ejecuta PowerToys como administrador o desactiva esa opción. Si no, Mouse Without Borders no acepta conexiones.</string>
+    <string name="pc_open_powertoys">Cómo instalar PowerToys</string>
+    <string name="pc_ready">Ya lo hice</string>
+    <string name="powertoys_url">https://learn.microsoft.com/windows/powertoys/install</string>
+
+    <!-- 3. encontrar el PC -->
+    <string name="find_title">Busca tu PC</string>
+    <string name="find_body">Buscamos PCs con Mouse Without Borders en tu red WiFi.</string>
+    <string name="find_searching">Buscando en tu red…</string>
+    <string name="find_found">Elige tu PC:</string>
+    <string name="find_none">No se encontró ningún PC</string>
+    <string name="find_none_help">Comprueba que:\n• el tablet y el PC estén en la misma red WiFi;\n• Mouse Without Borders esté activado en PowerToys;\n• el Firewall de Windows permita PowerToys en redes privadas.</string>
+    <string name="find_again">Buscar de nuevo</string>
+    <string name="find_manual">Escribir la dirección</string>
+    <string name="find_manual_title">Dirección del PC</string>
+    <string name="find_manual_hint">IP o nombre del PC</string>
+    <string name="find_manual_help">En el PC: Configuración › Red e Internet › Wi-Fi › Propiedades › Dirección IPv4.</string>
+    <string name="find_no_wifi">El tablet no está conectado a una red WiFi. Conéctalo a la misma red que tu PC.</string>
+    <string name="find_pc_unnamed">PC con Mouse Without Borders</string>
+
+    <!-- 4. clave -->
+    <string name="key_title">Escribe la clave de seguridad</string>
+    <string name="key_body">Está en tu PC, en PowerToys › Mouse Without Borders › Clave de seguridad.</string>
+    <string name="key_hint">Clave de seguridad</string>
+    <string name="key_helper">16 caracteres o más. Los espacios no cuentan.</string>
+    <string name="key_paste">Pegar</string>
+    <string name="key_paste_empty">No hay texto copiado para pegar.</string>
+    <string name="key_too_short">La clave tiene al menos 16 caracteres (llevas %1$d).</string>
+    <string name="key_name_label">El tablet aparecerá en tu PC como %1$s.</string>
+    <string name="key_name_change">Cambiar nombre</string>
+    <string name="key_name_title">Nombre del tablet</string>
+    <string name="key_name_help">Solo letras, números y guiones. Máximo 15 caracteres.</string>
+    <string name="key_check">Conectar</string>
+    <string name="key_checking">Conectando con %1$s…</string>
+    <string name="key_ok">Conectado con %1$s.</string>
+    <string name="key_bad">La clave no coincide con la de tu PC. Revisa mayúsculas, minúsculas y símbolos.</string>
+    <string name="key_unreachable">No se pudo conectar con %1$s. Comprueba que el PC esté encendido y que Mouse Without Borders siga activado.</string>
+
+    <!-- 5. permiso de accesibilidad (divulgación destacada) -->
+    <string name="perm_title">Permite que el PC controle el tablet</string>
+    <string name="perm_body">Para que el mouse y el teclado de tu PC funcionen aquí, PuenteMouse necesita el permiso de accesibilidad de Android.</string>
+    <string name="disclosure_title">Cómo usa PuenteMouse la accesibilidad</string>
+    <string name="disclosure_body">PuenteMouse usa la API de accesibilidad de Android solo para que tu PC controle este tablet. Con este permiso:\n\n• Dibuja un puntero en la pantalla y convierte los clics y movimientos del mouse en toques y gestos.\n• Escribe en el campo de texto activo lo que tecleas en el PC.\n• Lee el texto que seleccionas al copiar, para enviarlo al portapapeles de tu PC.\n\nPuenteMouse solo se comunica, cifrado, con el PC que elegiste en tu red local. No recopila, guarda ni comparte tus datos con nadie, y no usa este permiso para nada más.</string>
+    <string name="disclosure_accept">Aceptar y continuar</string>
+    <string name="disclosure_decline">Ahora no</string>
+    <string name="disclosure_read">Leer cómo se usa</string>
+    <string name="perm_open">Activar en Ajustes</string>
+    <string name="perm_steps">En Ajustes: Accesibilidad › PuenteMouse › activa «Usar PuenteMouse». Luego vuelve aquí.</string>
+    <string name="perm_on">Permiso activado</string>
+    <string name="perm_off">Permiso desactivado</string>
+    <string name="perm_declined">Sin este permiso, el PC no puede controlar el tablet. Puedes activarlo cuando quieras.</string>
+    <string name="restricted_title">¿Ves «Ajuste restringido»?</string>
+    <string name="restricted_body">Android lo muestra con apps instaladas fuera de Google Play. Para permitirlo:\n1. Toca «Abrir información de la app».\n2. Toca ⋮ (arriba a la derecha) › «Permitir ajustes restringidos».\n3. Vuelve aquí y toca «Activar en Ajustes».</string>
+    <string name="restricted_open">Abrir información de la app</string>
+
+    <!-- 6. prueba -->
+    <string name="test_title">Prueba el mouse</string>
+    <string name="test_body_side">Lleva el puntero del PC hasta el borde %1$s de su pantalla.</string>
+    <string name="test_body_any">Lleva el puntero del PC hasta el borde de su pantalla donde colocaste el tablet.</string>
+    <string name="test_layout_tip">Para cambiar de lado, arrastra el tablet en PowerToys › Mouse Without Borders.</string>
+    <string name="test_waiting">Esperando el puntero…</string>
+    <string name="test_ok">¡Funciona! Ya controlas el tablet desde tu PC.</string>
+    <string name="test_not_connected">Todavía no hay conexión con tu PC (%1$s).</string>
+    <string name="side_left">izquierdo</string>
+    <string name="side_right">derecho</string>
+    <string name="side_top">superior</string>
+    <string name="side_bottom">inferior</string>
+    <string name="test_finish">Terminar</string>
+
+    <!-- pantalla principal -->
+    <string name="home_status_connected">Conectado con %1$s</string>
+    <string name="home_status_connected_sub">Lleva el puntero al borde de la pantalla del PC para usar el tablet.</string>
+    <string name="home_status_controlling">Tu PC está controlando el tablet</string>
+    <string name="home_status_connecting">Conectando con tu PC…</string>
+    <string name="home_status_offline">Sin conexión con el PC</string>
+    <string name="home_status_offline_sub">Comprueba que el PC esté encendido, en la misma WiFi y con Mouse Without Borders activado.</string>
+    <string name="home_status_bad_key">La clave no coincide con la de tu PC</string>
+    <string name="home_status_bad_key_sub">Copia de nuevo la clave de PowerToys › Mouse Without Borders.</string>
+    <string name="home_status_no_permission">Falta el permiso de accesibilidad</string>
+    <string name="home_status_no_permission_sub">Sin él, el PC no puede controlar el tablet.</string>
+    <string name="home_action_permission">Activar</string>
+    <string name="home_action_key">Cambiar clave</string>
+    <string name="home_action_find">Buscar PC</string>
+    <string name="home_pc">PC</string>
+    <string name="home_key">Clave de seguridad</string>
+    <string name="home_key_set">Guardada en este tablet</string>
+    <string name="home_tablet">Nombre de este tablet</string>
+    <string name="home_layout">Teclado del PC</string>
+    <string name="home_layout_help">Elige la distribución que usas en Windows para que la ñ, los acentos y los símbolos salgan bien.</string>
+    <string name="home_try">Prueba aquí el teclado del PC</string>
+    <string name="home_tips_title">Atajos</string>
+    <string name="home_tips">Clic: tocar · Mantener: pulsación larga · Arrastrar: deslizar\nClic derecho: Atrás · Clic central: Inicio\nRueda: desplazar · Ctrl + rueda: zoom\nEsc: Atrás · Win o Win+D: Inicio · Alt+Tab o Win+Tab: Recientes\nF1 o Win+N: Notificaciones · F2 o Win+A: Ajustes rápidos\nImprPant o Win+Shift+S: captura · Teclas de volumen y multimedia</string>
+    <string name="menu_wizard">Repetir la configuración</string>
+    <string name="menu_privacy">Política de privacidad</string>
+    <string name="menu_about">Acerca de</string>
+    <string name="about_title">Acerca de PuenteMouse</string>
+    <string name="about_body">Versión %1$s\n\nApp independiente compatible con Mouse Without Borders de Microsoft PowerToys. No está afiliada a Microsoft ni cuenta con su respaldo. Mouse Without Borders y PowerToys son marcas de Microsoft Corporation.\n\nCódigo abierto con licencia MIT. Implementa el protocolo de Mouse Without Borders a partir del código abierto del proyecto Microsoft PowerToys (licencia MIT, © Microsoft Corporation).</string>
+    <string name="about_author">Hecho por Jesús Zárate (jesusmzb)</string>
+    <string name="about_source">Código fuente</string>
+    <string name="source_url">https://github.com/jesusmzb/puentemouse-mouse-without-borders-android</string>
+    <string name="privacy_url">https://github.com/jesusmzb/puentemouse-mouse-without-borders-android/blob/main/PRIVACY.md</string>
+
+    <string name="layout_latam">Español (Latinoamérica)</string>
+    <string name="layout_spain">Español (España)</string>
+    <string name="layout_us">Inglés (EE. UU.)</string>
+
+    <!-- estados de conexión (los usa el servicio) -->
+    <string name="st_preparing">Preparando la conexión…</string>
+    <string name="st_connecting">Conectando con %1$s…</string>
+    <string name="st_checking">Comprobando la clave…</string>
+    <string name="st_connected">Conectado con %1$s</string>
+    <string name="st_bad_key">La clave no coincide con la de tu PC</string>
+    <string name="st_offline">No se pudo conectar con %1$s</string>
+    <string name="st_stopped">Desconectado</string>
+    <string name="st_not_configured">Falta terminar la configuración</string>
+</resources>

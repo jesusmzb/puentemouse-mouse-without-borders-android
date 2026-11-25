@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta de marca (azul #1E5BD8). En Android 12+ se usan los colores dinámicos del fondo de pantalla. -->
+    <color name="brand">#1E5BD8</color>
+    <color name="icon_background">#1E5BD8</color>
+    <color name="md_primary">#1E5BD8</color>
+    <color name="md_onPrimary">#FFFFFF</color>
+    <color name="md_primaryContainer">#DAE2FF</color>
+    <color name="md_onPrimaryContainer">#001848</color>
+    <color name="md_secondary">#575E71</color>
+    <color name="md_onSecondary">#FFFFFF</color>
+    <color name="md_secondaryContainer">#DBE2F9</color>
+    <color name="md_onSecondaryContainer">#141B2C</color>
+    <color name="md_tertiary">#715573</color>
+    <color name="md_onTertiary">#FFFFFF</color>
+    <color name="md_tertiaryContainer">#FCD7FB</color>
+    <color name="md_onTertiaryContainer">#29132D</color>
+    <color name="md_error">#BA1A1A</color>
+    <color name="md_onError">#FFFFFF</color>
+    <color name="md_errorContainer">#FFDAD6</color>
+    <color name="md_onErrorContainer">#410002</color>
+    <color name="md_surface">#FAF8FF</color>
+    <color name="md_onSurface">#1A1B21</color>
+    <color name="md_onSurfaceVariant">#44464F</color>
+    <color name="md_outline">#757780</color>
+    <color name="md_outlineVariant">#C5C6D0</color>
+    <color name="md_surfaceContainerLowest">#FFFFFF</color>
+    <color name="md_surfaceContainerLow">#F4F3FA</color>
+    <color name="md_surfaceContainer">#EEEDF4</color>
+    <color name="md_surfaceContainerHigh">#E9E7EF</color>
+    <color name="md_surfaceContainerHighest">#E3E2E9</color>
+</resources>

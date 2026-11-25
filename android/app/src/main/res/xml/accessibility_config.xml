@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No es una herramienta de accesibilidad para personas con discapacidad (isAccessibilityTool=false):
+     usa la API para el control remoto desde el PC, declarado en Play Console. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/service_desc"
+    android:summary="@string/service_desc"
+    android:accessibilityEventTypes="typeViewTextSelectionChanged|typeViewClicked"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagInputMethodEditor|flagReportViewIds"
+    android:canPerformGestures="true"
+    android:canRetrieveWindowContent="true"
+    android:isAccessibilityTool="false"
+    android:settingsActivity="com.jesus.mwbclient.MainActivity"
+    android:notificationTimeout="100" />

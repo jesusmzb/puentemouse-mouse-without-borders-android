@@ -1,0 +1,22 @@
+# Secretos de firma: NUNCA se suben
+signing/
+*.jks
+*.keystore
+keystore.properties
+
+# Rutas locales del SDK
+local.properties
+
+# Compilaciones
+.gradle/
+build/
+**/bin/
+**/obj/
+*.apk
+*.aab
+dist/
+.idea/
+*.iml
+.vs/
+captures/
+.DS_Store
