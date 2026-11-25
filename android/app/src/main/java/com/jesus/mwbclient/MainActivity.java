@@ -36,7 +36,10 @@ public class MainActivity extends AppCompatActivity {
     private ImageView statusIcon;
     private CircularProgressIndicator statusProgress;
     private TextView statusTitle, statusSub, pcValue, keyValue, nameValue;
-    private Button statusAction;
+    private Button statusAction, statusAction2;
+    private MatrixView matrix;
+    private TextView matrixWhere;
+    private View matrixBox;
     private View tryField;
     private String lastScreenLogged = "";
 
@@ -68,6 +71,11 @@ public class MainActivity extends AppCompatActivity {
         statusTitle = findViewById(R.id.statusTitle);
         statusSub = findViewById(R.id.statusSub);
         statusAction = findViewById(R.id.statusAction);
+        statusAction2 = findViewById(R.id.statusAction2);
+        matrix = findViewById(R.id.matrix);
+        matrixWhere = findViewById(R.id.matrixWhere);
+        matrixBox = findViewById(R.id.matrixBox);
+        askNotificationsOnce();
         pcValue = findViewById(R.id.pcValue);
         keyValue = findViewById(R.id.keyValue);
         nameValue = findViewById(R.id.nameValue);
@@ -147,10 +155,17 @@ public class MainActivity extends AppCompatActivity {
         boolean perm = OnboardingActivity.accessibilityEnabled(this) && Settings.consent(this);
         int st = MwbService.state;
         statusAction.setVisibility(View.GONE);
+        statusAction2.setVisibility(View.GONE);
         statusProgress.setVisibility(View.GONE);
         statusIcon.setVisibility(View.VISIBLE);
         String pc = pcLabel();
-        if (!perm) {
+        if (BootReceiver.isPaused(this)) {
+            setStatus(R.drawable.ic_error, getString(R.string.home_status_paused), getString(R.string.home_status_paused_sub));
+            action(R.string.home_action_reactivate, () -> {
+                try { startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); } catch (Exception ignored) { }
+            });
+            action2(R.string.home_action_autostart, this::openAutostart);
+        } else if (!perm) {
             setStatus(R.drawable.ic_error, getString(R.string.home_status_no_permission), getString(R.string.home_status_no_permission_sub));
             action(R.string.home_action_permission, () -> step(OnboardingActivity.PERMISSION));
         } else if (st == MwbClient.ST_CONNECTED && MwbService.controlled) {
@@ -168,6 +183,7 @@ public class MainActivity extends AppCompatActivity {
             setStatus(R.drawable.ic_error, getString(R.string.home_status_offline), getString(R.string.home_status_offline_sub));
             action(R.string.home_action_find, () -> step(OnboardingActivity.FIND));
         }
+        updateMatrix(st == MwbClient.ST_CONNECTED);
         String host = Settings.host(this);
         pcValue.setText(pc.equals(host) ? host : pc + " · " + host);
         keyValue.setText(Settings.securityKey(this).isEmpty() ? "—" : getString(R.string.home_key_set));
@@ -186,6 +202,74 @@ public class MainActivity extends AppCompatActivity {
         if (!title.contentEquals(statusTitle.getText())) statusTitle.setText(title);
         statusSub.setText(sub);
         statusSub.setVisibility(sub == null || sub.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void action2(int text, Runnable r) {
+        statusAction2.setText(text);
+        statusAction2.setOnClickListener(v -> r.run());
+        statusAction2.setVisibility(View.VISIBLE);
+    }
+
+    /** Ajustes de la app (inicio automático según el fabricante) y, después, los de batería. */
+    private void openAutostart() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", getPackageName(), null)));
+        } catch (Exception ignored) { }
+    }
+
+    // ---------------------------------------------------------------- equipos de Mouse Without Borders
+
+    private String lastMatrixKey = "";
+
+    private void updateMatrix(boolean connected) {
+        android.content.SharedPreferences p = Settings.prefs(this);
+        String me = Settings.deviceName(this);
+        String pcName = pcLabel();
+        String saved = p.getString(Settings.MATRIX, null);
+        boolean oneRow = p.getBoolean(Settings.MATRIX_ONE_ROW, true);
+        String[] m;
+        char side = MwbService.instance != null ? MwbService.instance.currentSide() : 0;
+        if (saved != null && saved.toUpperCase(java.util.Locale.ROOT).contains(me.toUpperCase(java.util.Locale.ROOT))) {
+            m = saved.split("\\|", -1);
+        } else if (side != 0) {
+            // sin la matriz de PowerToys: se dibuja sólo el PC y el tablet según el lado conocido
+            oneRow = side == 'L' || side == 'R';
+            m = side == 'R' ? new String[] {pcName, me, "", ""} : side == 'L' ? new String[] {me, pcName, "", ""}
+                    : side == 'D' ? new String[] {pcName, "", me, ""} : new String[] {me, "", pcName, ""};
+        } else {
+            matrixBox.setVisibility(View.GONE);
+            return;
+        }
+        String key = String.join("|", m) + oneRow + side + pcName;
+        if (!key.equals(lastMatrixKey)) {
+            lastMatrixKey = key;
+            matrix.set(m, oneRow, me, pcName);
+            int where = side == 'R' ? R.string.where_right : side == 'L' ? R.string.where_left
+                    : side == 'D' ? R.string.where_below : side == 'U' ? R.string.where_above : 0;
+            matrixWhere.setText(where == 0 ? "" : getString(R.string.matrix_where, getString(where), pcName));
+            matrixWhere.setVisibility(where == 0 ? View.GONE : View.VISIBLE);
+        }
+        matrixBox.setVisibility(matrix.hasData() ? View.VISIBLE : View.GONE);
+    }
+
+    // ---------------------------------------------------------------- permiso de notificaciones (Android 13+)
+
+    private static final String ASKED_NOTIF = "asked_notifications";
+
+    /** Una sola vez, explicado antes de pedirlo: sólo sirve para avisar si Android detiene la app. */
+    private void askNotificationsOnce() {
+        if (android.os.Build.VERSION.SDK_INT < 33 || BuildConfig.DEBUG) return;
+        if (Settings.prefs(this).getBoolean(ASKED_NOTIF, false)) return;
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        Settings.prefs(this).edit().putBoolean(ASKED_NOTIF, true).apply();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.notif_rationale_title)
+                .setMessage(R.string.notif_rationale_body)
+                .setNegativeButton(R.string.notif_rationale_no, null)
+                .setPositiveButton(R.string.notif_rationale_yes, (d, w) ->
+                        requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 7))
+                .show();
     }
 
     private void action(int text, Runnable r) {

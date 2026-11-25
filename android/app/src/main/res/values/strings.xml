@@ -84,6 +84,8 @@
     <string name="restricted_title">¿Ves «Ajuste restringido»?</string>
     <string name="restricted_body">Android lo muestra con apps instaladas fuera de Google Play. Para permitirlo:\n1. Toca «Abrir información de la app».\n2. Toca ⋮ (arriba a la derecha) › «Permitir ajustes restringidos».\n3. Vuelve aquí y toca «Activar en Ajustes».</string>
     <string name="restricted_open">Abrir información de la app</string>
+    <string name="autostart_title">Que se inicie solo</string>
+    <string name="autostart_body">En tablets TCL, Xiaomi, Huawei y otros, permite el «Inicio automático» de PuenteMouse y quita la restricción de batería en la información de la app, para que siga funcionando al encender el tablet.</string>
 
     <!-- 6. prueba -->
     <string name="test_title">Prueba el mouse</string>
@@ -178,6 +180,27 @@
     <string name="home_repair_sub">Repite el asistente: buscar el PC, clave y permiso.</string>
     <string name="home_trouble">Si algo no funciona</string>
     <string name="home_trouble_body">• No conecta: el tablet y el PC deben estar en la misma WiFi y Mouse Without Borders activado en PowerToys. Si en PowerToys usas «Usar servicio», ábrelo como administrador o desactiva esa opción.\n• Dejó de funcionar tras una actualización o al reiniciar: abre PuenteMouse una vez. En tablets TCL, Xiaomi, Huawei u otros con ahorro de batería agresivo, permite el inicio automático de PuenteMouse y quita la restricción de batería.\n• El puntero cruza por el lado equivocado: cambia «Posición del tablet».\n• La ñ o los símbolos salen mal: elige la distribución de teclado de tu PC.\n• Ctrl+Alt+Supr no llega al PC: Windows no permite enviarlo desde otro equipo (tampoco Mouse Without Borders entre PCs).</string>
+
+    <string name="notif_channel">Estado de PuenteMouse</string>
+    <string name="notif_paused_title">PuenteMouse está en pausa</string>
+    <string name="notif_paused_text">Android no lo volvió a iniciar. Toca para reactivarlo.</string>
+    <string name="home_status_paused">PuenteMouse está en pausa</string>
+    <string name="home_status_paused_sub">Android lo detuvo (pasa en algunos tablets al encenderlos o al actualizar la app). En Accesibilidad, desactiva PuenteMouse y vuelve a activarlo. Para que no pase más, permite su inicio automático y quita la restricción de batería.</string>
+    <string name="home_action_reactivate">Reactivar</string>
+    <string name="home_action_autostart">Inicio automático y batería</string>
+    <string name="notif_rationale_title">¿Te avisamos si se detiene?</string>
+    <string name="notif_rationale_body">Algunos tablets detienen PuenteMouse al encenderse. Si pasa, te mostraremos una notificación para reactivarlo con un toque. No enviamos ninguna otra notificación.</string>
+    <string name="notif_rationale_yes">Permitir avisos</string>
+    <string name="notif_rationale_no">Ahora no</string>
+    <string name="matrix_title">Tus equipos</string>
+    <string name="matrix_this_tablet">%1$s (este tablet)</string>
+    <string name="matrix_label_me">este tablet</string>
+    <string name="matrix_label_pc">conectado</string>
+    <string name="matrix_where">Este tablet está %1$s %2$s. Cambia la posición en PowerToys o aquí abajo, en «Posición del tablet».</string>
+    <string name="where_right">a la derecha de</string>
+    <string name="where_left">a la izquierda de</string>
+    <string name="where_below">debajo de</string>
+    <string name="where_above">encima de</string>
 
     <!-- estados de conexión (los usa el servicio) -->
     <string name="st_preparing">Preparando la conexión…</string>

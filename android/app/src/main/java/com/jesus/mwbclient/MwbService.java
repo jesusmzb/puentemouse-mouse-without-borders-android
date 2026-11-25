@@ -118,6 +118,7 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
         clipboard.addPrimaryClipChangedListener(this::onLocalClipChanged);
         keys = new KeyTranslator(this, Settings.layout(this));
         floating = new FloatingPad(this, wm);
+        BootReceiver.clear(this);
         reconnect();
         main.post(edgeTick);
         Log.i(TAG, "servicio conectado " + sw + "x" + sh);
