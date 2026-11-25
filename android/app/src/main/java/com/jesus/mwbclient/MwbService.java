@@ -343,12 +343,21 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
         active = true;
         controlled = false;
         showCursor();
+        padCursorUsed();
         event("touchpad flotante → tablet");
+    }
+
+    private final Runnable padCursorIdle = () -> { if (floating != null && floating.isShown() && !floating.targetPc() && !leftDown) hideCursor(); };
+
+    private void padCursorUsed() {
+        main.removeCallbacks(padCursorIdle);
+        main.postDelayed(padCursorIdle, 3000);
     }
 
     /** Movimiento del touchpad flotante sobre el tablet; al empujar el borde que da al PC, vuelve al PC. */
     void padTabletMove(int dx, int dy) {
         main.post(() -> {
+            padCursorUsed();
             if (!cursorAdded) { active = true; showCursor(); }
             float nx = cx + dx, ny = cy + dy;
             char e = tabletEdgeTowardPc();
@@ -384,6 +393,7 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
     /** Clic o rueda del touchpad flotante sobre el tablet (se hacen al levantar el dedo del touchpad). */
     void padTabletEvent(int wm, int wheel) {
         main.post(() -> {
+            padCursorUsed();
             switch (wm) {
                 case Mwb.WM_LBUTTONDOWN: touchDown(); break;
                 case Mwb.WM_LBUTTONUP: if (leftDown) touchUp(); break;

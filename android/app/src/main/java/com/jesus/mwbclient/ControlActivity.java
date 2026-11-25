@@ -86,7 +86,8 @@ public class ControlActivity extends AppCompatActivity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         // un mouse físico conectado al tablet manda sus movimientos aquí (no mueve el puntero del tablet)
-        if (hasFocus) { pad.requestPointerCapture(); immersive(); }
+        // los eventos capturados van a la vista con el foco: el touchpad tiene que tenerlo
+        if (hasFocus) { pad.requestFocus(); pad.requestPointerCapture(); immersive(); }
     }
 
     /** El PC devolvió el control al tablet (el puntero salió por el borde del tablet). */
@@ -279,6 +280,11 @@ public class ControlActivity extends AppCompatActivity {
         }
 
         // ------------------------------------------------ mouse físico (captura del puntero)
+
+        @Override
+        public void onPointerCaptureChange(boolean hasCapture) {
+            android.util.Log.i("MwbClient", "captura del mouse " + (hasCapture ? "activa" : "liberada"));
+        }
 
         @Override
         public boolean onCapturedPointerEvent(MotionEvent e) {
