@@ -35,7 +35,7 @@ final class MwbClient {
         void onMachineSwitched();
         void onClipboardText(String text);
         /** El PC pide pasar el control a la máquina nextId (al tablet cuando el puntero sale por su borde). */
-        default void onNextMachine(int nextId) { }
+        default void onNextMachine(int nextId, int x, int y) { }
     }
 
     private final String host;
@@ -291,7 +291,7 @@ final class MwbClient {
                 if (forMe) listener.onKeyboard(p.vk(), p.keyFlags());
                 break;
             case Mwb.NEXT_MACHINE:
-                if (des == machineId) listener.onNextMachine(p.wheel());
+                if (des == machineId) listener.onNextMachine(p.wheel(), p.x(), p.y());
                 break;
             case Mwb.HIDE_MOUSE:
                 listener.onHideMouse();

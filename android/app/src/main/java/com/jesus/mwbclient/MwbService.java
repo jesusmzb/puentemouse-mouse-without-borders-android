@@ -306,12 +306,88 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
     }
 
     @Override
-    public void onNextMachine(int nextId) {
+    public void onNextMachine(int nextId, int x, int y) {
         MwbClient c = client;
         if (c != null && nextId == c.machineId()) {
             Log.i(TAG, "el PC devuelve el control al tablet");
             ControlActivity.backToTablet();
+            // touchpad flotante: ahora mueve el puntero del tablet, entrando por el borde que da al PC
+            if (floating != null && floating.isShown() && floating.targetPc()) {
+                main.post(() -> enterTabletFromPc(x, y));
+            }
         }
+    }
+
+    // ---------------------------------------------------------------- touchpad flotante sobre el tablet
+
+    /** Lado del tablet que da al PC ('L','R','U','D') o 0. */
+    private char tabletEdgeTowardPc() {
+        MwbClient c = client;
+        char side = c != null && c.isConnected() ? c.sideFromPc() : 0;
+        return side == 'R' ? 'L' : side == 'L' ? 'R' : side == 'D' ? 'U' : side == 'U' ? 'D' : 0;
+    }
+
+    private void enterTabletFromPc(int ux, int uy) {
+        char e = tabletEdgeTowardPc();
+        float fx = clamp(ux / 65535f, 0, 1), fy = clamp(uy / 65535f, 0, 1);
+        cx = e == 'L' ? 2 : e == 'R' ? sw - 3 : fx * (sw - 1);
+        cy = e == 'U' ? 2 : e == 'D' ? sh - 3 : fy * (sh - 1);
+        floating.setTargetPc(false);
+        edgePush = 0;
+        active = true;
+        controlled = false;
+        showCursor();
+        event("touchpad flotante → tablet");
+    }
+
+    /** Movimiento del touchpad flotante sobre el tablet; al empujar el borde que da al PC, vuelve al PC. */
+    void padTabletMove(int dx, int dy) {
+        main.post(() -> {
+            if (!cursorAdded) { active = true; showCursor(); }
+            float nx = cx + dx, ny = cy + dy;
+            char e = tabletEdgeTowardPc();
+            float over = e == 'L' ? -nx : e == 'R' ? nx - (sw - 1) : e == 'U' ? -ny : e == 'D' ? ny - (sh - 1) : 0;
+            cx = clamp(nx, 0, sw - 1);
+            cy = clamp(ny, 0, sh - 1);
+            if (over > 0 && !leftDown) {
+                edgePush += over;
+                if (edgePush > 6 * density) { edgePush = 0; padBackToPc(e); return; }
+            } else {
+                edgePush = 0;
+            }
+            afterMove();
+        });
+    }
+
+    private void padBackToPc(char e) {
+        MwbClient c = client;
+        if (c == null) return;
+        boolean vertical = e == 'L' || e == 'R';
+        int along = Math.round((vertical ? cy / Math.max(1, sh - 1) : cx / Math.max(1, sw - 1)) * 65535);
+        int inset = 400;
+        int x = e == 'L' ? 65535 - inset : e == 'R' ? inset : along;
+        int y = e == 'U' ? 65535 - inset : e == 'D' ? inset : along;
+        if (vertical) y = along; else x = along;
+        c.sendMouseAbsolute(x, y);
+        active = false;
+        hideCursor();
+        floating.setTargetPc(true);
+        event("touchpad flotante → PC");
+    }
+
+    /** Clic o rueda del touchpad flotante sobre el tablet (se hacen al levantar el dedo del touchpad). */
+    void padTabletEvent(int wm, int wheel) {
+        main.post(() -> {
+            switch (wm) {
+                case Mwb.WM_LBUTTONDOWN: touchDown(); break;
+                case Mwb.WM_LBUTTONUP: if (leftDown) touchUp(); break;
+                case Mwb.WM_RBUTTONDOWN: performGlobalAction(GLOBAL_ACTION_BACK); break;
+                case Mwb.WM_MBUTTONDOWN: performGlobalAction(GLOBAL_ACTION_HOME); break;
+                case Mwb.WM_MOUSEWHEEL: wheel(wheel, 0); break;
+                case Mwb.WM_MOUSEHWHEEL: wheel(0, wheel); break;
+                default: break;
+            }
+        });
     }
 
     /**
@@ -323,6 +399,7 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
         if (BuildConfig.DEBUG) Log.i(TAG, "onKeyEvent " + e);
         ControlActivity ca = ControlActivity.active;
         if (ca != null) return ca.onFilteredKey(e);
+        // touchpad flotante: el teclado físico escribe donde está el puntero (PC o tablet)
         if (floating != null && floating.keyboardToPc() && floating.keys() != null) return floating.keys().onKey(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_P
                 && e.isCtrlPressed() && e.isAltPressed() && connectedClient() != null) {

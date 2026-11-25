@@ -146,7 +146,13 @@ public class ControlActivity extends AppCompatActivity {
     // ================================================================ touchpad
 
     public static class TouchpadView extends View {
-        private MwbClient client;
+        /** A dónde van los movimientos y clics: el PC o el propio tablet (touchpad flotante). */
+        interface Sink {
+            void move(int dx, int dy);
+            void event(int wm, int wheel);
+        }
+
+        private Sink client;
         private KeyForwarder keys;
         private final float density;
         private float lastX, lastY, accX, accY, scrollAccX, scrollAccY;
@@ -164,13 +170,21 @@ public class ControlActivity extends AppCompatActivity {
             setFocusableInTouchMode(true);
         }
 
-        void setClient(MwbClient c, KeyForwarder k) { client = c; keys = k; }
+        void setClient(MwbClient c, KeyForwarder k) {
+            keys = k;
+            client = c == null ? null : new Sink() {
+                @Override public void move(int dx, int dy) { c.sendMouseMove(dx, dy); }
+                @Override public void event(int wm, int wheel) { c.sendMouseEvent(wm, wheel); }
+            };
+        }
+
+        void setSink(Sink s, KeyForwarder k) { client = s; keys = k; }
 
         void releaseButtons() {
             if (client == null) return;
-            if (dragging) client.sendMouseEvent(Mwb.WM_LBUTTONUP, 0);
-            if ((buttons & MotionEvent.BUTTON_PRIMARY) != 0) client.sendMouseEvent(Mwb.WM_LBUTTONUP, 0);
-            if ((buttons & MotionEvent.BUTTON_SECONDARY) != 0) client.sendMouseEvent(Mwb.WM_RBUTTONUP, 0);
+            if (dragging) client.event(Mwb.WM_LBUTTONUP, 0);
+            if ((buttons & MotionEvent.BUTTON_PRIMARY) != 0) client.event(Mwb.WM_LBUTTONUP, 0);
+            if ((buttons & MotionEvent.BUTTON_SECONDARY) != 0) client.event(Mwb.WM_RBUTTONUP, 0);
             dragging = false;
             buttons = 0;
         }
@@ -195,7 +209,7 @@ public class ControlActivity extends AppCompatActivity {
                     maxFingers = 1; moved = false; scrolling = false;
                     accX = accY = scrollAccX = scrollAccY = 0;
                     // tocar y volver a tocar enseguida = arrastrar (como en Windows)
-                    if (downTime - lastTapTime < 300) { dragging = true; client.sendMouseEvent(Mwb.WM_LBUTTONDOWN, 0); }
+                    if (downTime - lastTapTime < 300) { dragging = true; client.event(Mwb.WM_LBUTTONDOWN, 0); }
                     break;
                 case MotionEvent.ACTION_POINTER_DOWN:
                 case MotionEvent.ACTION_POINTER_UP:
@@ -212,8 +226,8 @@ public class ControlActivity extends AppCompatActivity {
                         scrollAccY += dy * 3f / density * 2;
                         scrollAccX -= dx * 3f / density * 2;
                         int wy = (int) scrollAccY, wx = (int) scrollAccX;
-                        if (Math.abs(wy) >= 6) { client.sendMouseEvent(Mwb.WM_MOUSEWHEEL, wy); scrollAccY -= wy; }
-                        if (Math.abs(wx) >= 6) { client.sendMouseEvent(Mwb.WM_MOUSEHWHEEL, wx); scrollAccX -= wx; }
+                        if (Math.abs(wy) >= 6) { client.event(Mwb.WM_MOUSEWHEEL, wy); scrollAccY -= wy; }
+                        if (Math.abs(wx) >= 6) { client.event(Mwb.WM_MOUSEHWHEEL, wx); scrollAccX -= wx; }
                     } else if (!scrolling) {
                         movePointer(dx, dy, e.getEventTime() - lastMoveTime);
                         lastMoveTime = e.getEventTime();
@@ -223,7 +237,7 @@ public class ControlActivity extends AppCompatActivity {
                 case MotionEvent.ACTION_UP: {
                     long held = SystemClock.uptimeMillis() - downTime;
                     if (dragging) {
-                        client.sendMouseEvent(Mwb.WM_LBUTTONUP, 0);
+                        client.event(Mwb.WM_LBUTTONUP, 0);
                         dragging = false;
                         lastTapTime = 0;
                     } else if (!moved && held < 250) {
@@ -245,8 +259,8 @@ public class ControlActivity extends AppCompatActivity {
         }
 
         private void click(int down, int up) {
-            client.sendMouseEvent(down, 0);
-            client.sendMouseEvent(up, 0);
+            client.event(down, 0);
+            client.event(up, 0);
         }
 
         /** Movimiento con aceleración, en "píxeles del PC". */
@@ -258,7 +272,7 @@ public class ControlActivity extends AppCompatActivity {
             accY += dy / density * gain * 1.6f;
             int ix = (int) accX, iy = (int) accY;
             if (ix != 0 || iy != 0) {
-                client.sendMouseMove(ix, iy);
+                client.move(ix, iy);
                 accX -= ix;
                 accY -= iy;
             }
@@ -272,8 +286,8 @@ public class ControlActivity extends AppCompatActivity {
             int action = e.getActionMasked();
             if (action == MotionEvent.ACTION_SCROLL) {
                 float v = e.getAxisValue(MotionEvent.AXIS_VSCROLL), h = e.getAxisValue(MotionEvent.AXIS_HSCROLL);
-                if (v != 0) client.sendMouseEvent(Mwb.WM_MOUSEWHEEL, Math.round(v * 120));
-                if (h != 0) client.sendMouseEvent(Mwb.WM_MOUSEHWHEEL, Math.round(h * 120));
+                if (v != 0) client.event(Mwb.WM_MOUSEWHEEL, Math.round(v * 120));
+                if (h != 0) client.event(Mwb.WM_MOUSEHWHEEL, Math.round(h * 120));
                 return true;
             }
             float dx = 0, dy = 0;
@@ -281,19 +295,19 @@ public class ControlActivity extends AppCompatActivity {
             dx += e.getX(); dy += e.getY();
             accX += dx; accY += dy;
             int ix = (int) accX, iy = (int) accY;
-            if (ix != 0 || iy != 0) { client.sendMouseMove(ix, iy); accX -= ix; accY -= iy; }
+            if (ix != 0 || iy != 0) { client.move(ix, iy); accX -= ix; accY -= iy; }
             int b = e.getButtonState();
             int changed = b ^ buttons;
             if ((changed & MotionEvent.BUTTON_PRIMARY) != 0)
-                client.sendMouseEvent((b & MotionEvent.BUTTON_PRIMARY) != 0 ? Mwb.WM_LBUTTONDOWN : Mwb.WM_LBUTTONUP, 0);
+                client.event((b & MotionEvent.BUTTON_PRIMARY) != 0 ? Mwb.WM_LBUTTONDOWN : Mwb.WM_LBUTTONUP, 0);
             if ((changed & MotionEvent.BUTTON_SECONDARY) != 0)
-                client.sendMouseEvent((b & MotionEvent.BUTTON_SECONDARY) != 0 ? Mwb.WM_RBUTTONDOWN : Mwb.WM_RBUTTONUP, 0);
+                client.event((b & MotionEvent.BUTTON_SECONDARY) != 0 ? Mwb.WM_RBUTTONDOWN : Mwb.WM_RBUTTONUP, 0);
             if ((changed & MotionEvent.BUTTON_TERTIARY) != 0)
-                client.sendMouseEvent((b & MotionEvent.BUTTON_TERTIARY) != 0 ? Mwb.WM_MBUTTONDOWN : Mwb.WM_MBUTTONUP, 0);
+                client.event((b & MotionEvent.BUTTON_TERTIARY) != 0 ? Mwb.WM_MBUTTONDOWN : Mwb.WM_MBUTTONUP, 0);
             if ((changed & MotionEvent.BUTTON_BACK) != 0)
-                client.sendMouseEvent((b & MotionEvent.BUTTON_BACK) != 0 ? Mwb.WM_XBUTTONDOWN : Mwb.WM_XBUTTONUP, 1);
+                client.event((b & MotionEvent.BUTTON_BACK) != 0 ? Mwb.WM_XBUTTONDOWN : Mwb.WM_XBUTTONUP, 1);
             if ((changed & MotionEvent.BUTTON_FORWARD) != 0)
-                client.sendMouseEvent((b & MotionEvent.BUTTON_FORWARD) != 0 ? Mwb.WM_XBUTTONDOWN : Mwb.WM_XBUTTONUP, 2);
+                client.event((b & MotionEvent.BUTTON_FORWARD) != 0 ? Mwb.WM_XBUTTONDOWN : Mwb.WM_XBUTTONUP, 2);
             buttons = b;
             return true;
         }

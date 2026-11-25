@@ -26,6 +26,9 @@ final class FloatingPad {
     private ControlActivity.TouchpadView pad;
     private WindowManager.LayoutParams lp;
     private boolean keyboardToPc;
+    /** true: el touchpad mueve el PC; false: mueve el puntero del tablet. */
+    private volatile boolean targetPc = true;
+    private android.widget.TextView title;
     private KeyForwarder keys;
 
     FloatingPad(MwbService service, WindowManager wm) {
@@ -36,8 +39,17 @@ final class FloatingPad {
 
     boolean isShown() { return root != null; }
 
-    /** Con el botón de teclado activo, el teclado físico también escribe en el PC. */
-    boolean keyboardToPc() { return root != null && keyboardToPc; }
+    /** El teclado físico escribe donde está el puntero: en el PC si el touchpad controla el PC. */
+    boolean keyboardToPc() { return root != null && (targetPc || keyboardToPc); }
+
+    boolean targetPc() { return targetPc; }
+
+    /** Cambia lo que controla el touchpad (lo llama el servicio al cruzar un borde). */
+    void setTargetPc(boolean pc) {
+        targetPc = pc;
+        if (title != null) title.post(() -> title.setText(pc ? R.string.pad_title : R.string.pad_title_tablet));
+        if (!pc && keys != null) keys.releaseAll();
+    }
 
     KeyForwarder keys() { return keys; }
 
@@ -48,7 +60,16 @@ final class FloatingPad {
         root.setAlpha(0.88f);
         pad = root.findViewById(R.id.padSurface);
         keys = new KeyForwarder(client, Settings.layout(service));
-        pad.setClient(client, keys);
+        title = root.findViewById(R.id.padTitle);
+        targetPc = true;
+        pad.setSink(new ControlActivity.TouchpadView.Sink() {
+            @Override public void move(int dx, int dy) {
+                if (targetPc) client.sendMouseMove(dx, dy); else service.padTabletMove(dx, dy);
+            }
+            @Override public void event(int wm, int wheel) {
+                if (targetPc) client.sendMouseEvent(wm, wheel); else service.padTabletEvent(wm, wheel);
+            }
+        }, keys);
 
         SharedPreferences p = Settings.prefs(service);
         lp = new WindowManager.LayoutParams(

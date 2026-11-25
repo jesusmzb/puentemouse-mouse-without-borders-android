@@ -148,7 +148,8 @@
     <string name="home_control">Controlar el PC desde el tablet</string>
     <string name="home_control_sub">Usa la pantalla del tablet como touchpad (completo o flotante, encima de otras apps), o el mouse y el teclado conectados al tablet. Atajo con teclado físico: Ctrl + Alt + P.</string>
 
-    <string name="pad_title">Touchpad del PC</string>
+    <string name="pad_title">Touchpad · PC</string>
+    <string name="pad_title_tablet">Touchpad · tablet</string>
     <string name="pad_keyboard">Escribir en el PC con el teclado del tablet</string>
     <string name="pad_close">Cerrar el touchpad flotante</string>
     <string name="pad_resize">Arrastra para cambiar el tamaño</string>
