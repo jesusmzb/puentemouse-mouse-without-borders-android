@@ -146,7 +146,7 @@
     <string name="control_exit">Salir</string>
     <string name="control_pad_desc">Touchpad para controlar el PC</string>
     <string name="home_control">Controlar el PC desde el tablet</string>
-    <string name="home_control_sub">Usa la pantalla del tablet como touchpad (completo o flotante, encima de otras apps), o el mouse y el teclado conectados al tablet. Atajo con teclado físico: Ctrl + Alt + P.</string>
+    <string name="home_control_sub">El touchpad flotante queda encima de tus apps y cruza entre el PC y el tablet. Un mouse o teclado conectado al tablet también pasa al PC por el borde. Atajo con teclado físico: Ctrl + Alt + P.</string>
 
     <string name="pad_title">Touchpad · PC</string>
     <string name="pad_title_tablet">Touchpad · tablet</string>
@@ -167,6 +167,17 @@
     <string name="home_edge">Pasar al PC con un mouse conectado al tablet</string>
     <string name="home_edge_sub">Lleva el puntero del tablet al borde que da al PC, como en Windows.</string>
     <string name="capture_chip">Controlando el PC con el mouse · Vuelve por el borde del PC o toca la pantalla</string>
+
+    <string name="home_section_control">Controlar el PC desde el tablet</string>
+    <string name="home_section_connection">Conexión</string>
+    <string name="home_section_input">Teclado y posición</string>
+    <string name="home_section_help">Ayuda</string>
+    <string name="expanded">desplegado</string>
+    <string name="collapsed">plegado</string>
+    <string name="home_repair">Volver a emparejar</string>
+    <string name="home_repair_sub">Repite el asistente: buscar el PC, clave y permiso.</string>
+    <string name="home_trouble">Si algo no funciona</string>
+    <string name="home_trouble_body">• No conecta: el tablet y el PC deben estar en la misma WiFi y Mouse Without Borders activado en PowerToys. Si en PowerToys usas «Usar servicio», ábrelo como administrador o desactiva esa opción.\n• Dejó de funcionar tras una actualización o al reiniciar: abre PuenteMouse una vez. En tablets TCL, Xiaomi, Huawei u otros con ahorro de batería agresivo, permite el inicio automático de PuenteMouse y quita la restricción de batería.\n• El puntero cruza por el lado equivocado: cambia «Posición del tablet».\n• La ñ o los símbolos salen mal: elige la distribución de teclado de tu PC.\n• Ctrl+Alt+Supr no llega al PC: Windows no permite enviarlo desde otro equipo (tampoco Mouse Without Borders entre PCs).</string>
 
     <!-- estados de conexión (los usa el servicio) -->
     <string name="st_preparing">Preparando la conexión…</string>

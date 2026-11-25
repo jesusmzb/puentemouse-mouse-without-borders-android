@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla principal, de lo más usado a lo menos:
+     1 estado (y su acción) · 2 controlar el PC · prueba de teclado · 3 conexión (con "Volver a emparejar")
+     4 teclado y posición · 5 ayuda (atajos plegables y solución de problemas). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -29,9 +32,9 @@
                 android:layout_gravity="center_horizontal"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
-                android:paddingBottom="24dp">
+                android:paddingBottom="32dp">
 
-                <!-- estado -->
+                <!-- 1. estado -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/statusCard"
                     style="@style/Widget.Material3.CardView.Filled"
@@ -93,7 +96,54 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- prueba de teclado -->
+                <!-- 2. controlar el PC desde el tablet (lo más usado) -->
+                <TextView style="@style/SectionHeader" android:text="@string/home_section_control" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/controlCard"
+                    style="@style/Widget.Material3.CardView.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_control_sub"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/controlFloating"
+                                style="@style/Widget.Material3.Button.Icon"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:text="@string/home_control_floating"
+                                app:icon="@drawable/ic_touchpad" />
+
+                            <Button
+                                android:id="@+id/controlFull"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/home_control_full" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- prueba rápida del teclado del PC -->
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
@@ -108,194 +158,159 @@
                         android:importantForAutofill="no" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- control inverso -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/controlCard"
-                    style="@style/Widget.Material3.CardView.Elevated"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp">
+                <!-- 3. conexión -->
+                <TextView style="@style/SectionHeader" android:text="@string/home_section_connection" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="20dp">
-
-                        <ImageView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:layout_marginEnd="20dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_mouse" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/home_control"
-                                android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="@string/home_control_sub"
-                                android:textAppearance="?attr/textAppearanceBodyMedium"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="12dp"
-                                android:orientation="horizontal">
-
-                                <Button
-                                    android:id="@+id/controlFull"
-                                    style="@style/Widget.Material3.Button"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginEnd="8dp"
-                                    android:text="@string/home_control_full" />
-
-                                <Button
-                                    android:id="@+id/controlFloating"
-                                    style="@style/Widget.Material3.Button.TonalButton"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/home_control_floating" />
-                            </LinearLayout>
-
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/edgeSwitch"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:minHeight="48dp"
-                                android:text="@string/home_edge" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/home_edge_sub"
-                                android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- ajustes -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/Widget.Material3.CardView.Outlined"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp">
+                    android:layout_height="wrap_content">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-                        <LinearLayout
-                            android:id="@+id/rowPc"
-                            style="@style/SettingRow">
+                        <LinearLayout android:id="@+id/rowPc" style="@style/SettingRow">
                             <ImageView style="@style/SettingIcon" android:src="@drawable/ic_computer" />
                             <LinearLayout style="@style/SettingTexts">
                                 <TextView style="@style/SettingTitle" android:text="@string/home_pc" />
                                 <TextView android:id="@+id/pcValue" style="@style/SettingValue" />
                             </LinearLayout>
+                            <TextView style="@style/SettingAction" android:text="@string/change" />
                         </LinearLayout>
 
-                        <LinearLayout
-                            android:id="@+id/rowKey"
-                            style="@style/SettingRow">
+                        <LinearLayout android:id="@+id/rowKey" style="@style/SettingRow">
                             <ImageView style="@style/SettingIcon" android:src="@drawable/ic_key" />
                             <LinearLayout style="@style/SettingTexts">
                                 <TextView style="@style/SettingTitle" android:text="@string/home_key" />
                                 <TextView android:id="@+id/keyValue" style="@style/SettingValue" />
                             </LinearLayout>
+                            <TextView style="@style/SettingAction" android:text="@string/change" />
                         </LinearLayout>
 
-                        <LinearLayout
-                            android:id="@+id/rowName"
-                            style="@style/SettingRow">
+                        <LinearLayout android:id="@+id/rowName" style="@style/SettingRow">
                             <ImageView style="@style/SettingIcon" android:src="@drawable/ic_tablet" />
                             <LinearLayout style="@style/SettingTexts">
                                 <TextView style="@style/SettingTitle" android:text="@string/home_tablet" />
                                 <TextView android:id="@+id/nameValue" style="@style/SettingValue" />
                             </LinearLayout>
+                            <TextView style="@style/SettingAction" android:text="@string/change" />
                         </LinearLayout>
 
-                        <LinearLayout
-                            style="@style/SettingRow"
-                            android:clickable="false"
-                            android:focusable="false">
-                            <ImageView style="@style/SettingIcon" android:src="@drawable/ic_keyboard" />
+                        <LinearLayout android:id="@+id/rowWizard" style="@style/SettingRow">
+                            <ImageView style="@style/SettingIcon" android:src="@drawable/ic_sync" />
                             <LinearLayout style="@style/SettingTexts">
-                                <com.google.android.material.textfield.TextInputLayout
-                                    android:id="@+id/layoutPicker"
-                                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:hint="@string/home_layout"
-                                    app:helperText="@string/home_layout_help">
-
-                                    <AutoCompleteTextView
-                                        android:id="@+id/layoutValue"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:inputType="none" />
-                                </com.google.android.material.textfield.TextInputLayout>
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            style="@style/SettingRow"
-                            android:clickable="false"
-                            android:focusable="false">
-                            <ImageView style="@style/SettingIcon" android:src="@drawable/ic_tablet" />
-                            <LinearLayout style="@style/SettingTexts">
-                                <com.google.android.material.textfield.TextInputLayout
-                                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:hint="@string/home_side"
-                                    app:helperText="@string/home_side_help">
-
-                                    <AutoCompleteTextView
-                                        android:id="@+id/sideValue"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:inputType="none" />
-                                </com.google.android.material.textfield.TextInputLayout>
+                                <TextView style="@style/SettingTitle" android:text="@string/home_repair" />
+                                <TextView style="@style/SettingValue" android:text="@string/home_repair_sub" />
                             </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- atajos -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:accessibilityHeading="true"
-                    android:text="@string/home_tips_title"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
+                <!-- 4. teclado y posición -->
+                <TextView style="@style/SectionHeader" android:text="@string/home_section_input" />
 
-                <TextView
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Material3.CardView.Outlined"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:lineSpacingExtra="4dp"
-                    android:text="@string/home_tips"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingVertical="8dp">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="8dp"
+                            android:hint="@string/home_layout"
+                            app:helperText="@string/home_layout_help"
+                            app:startIconDrawable="@drawable/ic_keyboard">
+
+                            <AutoCompleteTextView
+                                android:id="@+id/layoutValue"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="none" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="16dp"
+                            android:hint="@string/home_side"
+                            app:helperText="@string/home_side_help"
+                            app:startIconDrawable="@drawable/ic_tablet">
+
+                            <AutoCompleteTextView
+                                android:id="@+id/sideValue"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="none" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/edgeSwitch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="12dp"
+                            android:minHeight="48dp"
+                            android:text="@string/home_edge"
+                            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginBottom="8dp"
+                            android:text="@string/home_edge_sub"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 5. ayuda -->
+                <TextView style="@style/SectionHeader" android:text="@string/home_section_help" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Material3.CardView.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout android:id="@+id/rowTips" style="@style/SettingRow">
+                            <ImageView style="@style/SettingIcon" android:src="@drawable/ic_mouse" />
+                            <LinearLayout style="@style/SettingTexts">
+                                <TextView style="@style/SettingTitle" android:text="@string/home_tips_title" />
+                                <TextView android:id="@+id/tipsText" style="@style/SettingValue"
+                                    android:lineSpacingExtra="4dp" android:text="@string/home_tips" android:visibility="gone" />
+                            </LinearLayout>
+                            <ImageView android:id="@+id/tipsChevron" style="@style/SettingChevron" />
+                        </LinearLayout>
+
+                        <LinearLayout android:id="@+id/rowTrouble" style="@style/SettingRow">
+                            <ImageView style="@style/SettingIcon" android:src="@drawable/ic_info" />
+                            <LinearLayout style="@style/SettingTexts">
+                                <TextView style="@style/SettingTitle" android:text="@string/home_trouble" />
+                                <TextView android:id="@+id/troubleText" style="@style/SettingValue"
+                                    android:lineSpacingExtra="4dp" android:text="@string/home_trouble_body" android:visibility="gone" />
+                            </LinearLayout>
+                            <ImageView android:id="@+id/troubleChevron" style="@style/SettingChevron" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </FrameLayout>
     </ScrollView>

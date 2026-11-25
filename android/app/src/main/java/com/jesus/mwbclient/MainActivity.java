@@ -55,11 +55,7 @@ public class MainActivity extends AppCompatActivity {
         MaterialToolbar tb = findViewById(R.id.toolbar);
         tb.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.menu_wizard) {
-                Settings.prefs(this).edit().putBoolean(Settings.ONBOARDED, false).apply();
-                startActivity(new Intent(this, OnboardingActivity.class));
-                finish();
-            } else if (id == R.id.menu_privacy) {
+            if (id == R.id.menu_privacy) {
                 open(getString(R.string.privacy_url));
             } else if (id == R.id.menu_about) {
                 about();
@@ -80,6 +76,13 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.rowPc).setOnClickListener(v -> step(OnboardingActivity.FIND));
         findViewById(R.id.rowKey).setOnClickListener(v -> step(OnboardingActivity.KEY));
         findViewById(R.id.rowName).setOnClickListener(v -> changeName());
+        findViewById(R.id.rowWizard).setOnClickListener(v -> {
+            Settings.prefs(this).edit().putBoolean(Settings.ONBOARDED, false).apply();
+            startActivity(new Intent(this, OnboardingActivity.class));
+            finish();
+        });
+        expandable(R.id.rowTips, R.id.tipsText, R.id.tipsChevron);
+        expandable(R.id.rowTrouble, R.id.troubleText, R.id.troubleChevron);
         findViewById(R.id.controlFull).setOnClickListener(v -> startActivity(new Intent(this, ControlActivity.class)));
         findViewById(R.id.controlFloating).setOnClickListener(v -> {
             if (MwbService.toggleFloatingPad()) moveTaskToBack(true);   // el touchpad queda flotando sobre las apps
@@ -105,6 +108,18 @@ public class MainActivity extends AppCompatActivity {
             lp.width = max;
             c.setLayoutParams(lp);
         }
+    }
+
+    /** Fila plegable: al tocarla muestra u oculta el texto. */
+    private void expandable(int row, int text, int chevron) {
+        View r = findViewById(row), t = findViewById(text), c = findViewById(chevron);
+        r.setOnClickListener(v -> {
+            boolean show = t.getVisibility() != View.VISIBLE;
+            t.setVisibility(show ? View.VISIBLE : View.GONE);
+            c.setRotation(show ? 180 : 0);
+            if (android.os.Build.VERSION.SDK_INT >= 30) r.setStateDescription(getString(show ? R.string.expanded : R.string.collapsed));
+        });
+        if (android.os.Build.VERSION.SDK_INT >= 30) r.setStateDescription(getString(R.string.collapsed));
     }
 
     private void step(int s) {
