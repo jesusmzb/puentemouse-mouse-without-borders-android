@@ -35,6 +35,10 @@ PuenteMouse usa la API de accesibilidad de Android **solo** para que tu PC contr
 
 La app pide tu consentimiento explícito antes de que actives este permiso. No usa la accesibilidad para recopilar datos, mostrar anuncios ni para ningún otro fin. Puedes desactivarla cuando quieras en Ajustes › Accesibilidad.
 
+## Notificaciones e inicio
+
+Si lo permites, la app muestra una única notificación cuando Android no la vuelve a iniciar al encender el dispositivo o al actualizarse, para que puedas reactivarla. No envía publicidad ni otras notificaciones.
+
 ## Terceros
 
 PuenteMouse no envía datos a terceros. La conexión se establece únicamente entre tu dispositivo y tu PC.
