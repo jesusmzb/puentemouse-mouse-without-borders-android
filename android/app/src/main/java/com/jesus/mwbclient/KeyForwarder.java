@@ -23,6 +23,33 @@ final class KeyForwarder {
     private final SparseArray<Boolean> forwardedDown = new SparseArray<>();
     private int pendingAccent;
 
+    // Repetición al mantener una tecla (como Windows: 500 ms y luego ~30 por segundo). Android no
+    // repite las teclas físicas que intercepta el servicio de accesibilidad, así que se hace aquí.
+    private final android.os.Handler repeatHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private int repeatCode = -1;
+    private Runnable repeatTask;
+
+    private void startRepeat(int code, Runnable press) {
+        stopRepeat();
+        repeatCode = code;
+        repeatTask = new Runnable() {
+            @Override public void run() {
+                if (repeatCode != code) return;
+                press.run();
+                repeatHandler.postDelayed(this, 33);
+            }
+        };
+        repeatHandler.postDelayed(repeatTask, 500);
+    }
+
+    private void stopRepeat(int code) { if (code == repeatCode) stopRepeat(); }
+
+    private void stopRepeat() {
+        if (repeatTask != null) repeatHandler.removeCallbacks(repeatTask);
+        repeatTask = null;
+        repeatCode = -1;
+    }
+
     KeyForwarder(MwbClient client, String pcLayout) {
         this.client = client;
         int[] t, d;
@@ -104,6 +131,8 @@ final class KeyForwarder {
     boolean onKey(KeyEvent e) {
         int code = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (BuildConfig.DEBUG) android.util.Log.i("MwbKeys", "onKey " + KeyEvent.keyCodeToString(code) + " down=" + down + " rep=" + e.getRepeatCount() + " client=" + client.isConnected());
+        if (down && e.getRepeatCount() > 0) return true;   // la repetición la hacemos nosotros
         if (e.getAction() == KeyEvent.ACTION_MULTIPLE) {
             if (e.getCharacters() != null) typeText(e.getCharacters());
             return true;
@@ -119,22 +148,36 @@ final class KeyForwarder {
         if (special != 0) {
             boolean ext = isExtended(code);
             boolean withShift = e.isShiftPressed();
-            if (withShift && down) client.sendKey(VK_SHIFT, false, false);
-            client.sendKey(special, !down, ext);
-            if (withShift && !down) client.sendKey(VK_SHIFT, true, false);
-            if (withShift && down && e.getRepeatCount() == 0) forwardedDown.put(code, true);
+            if (down) {
+                if (withShift) client.sendKey(VK_SHIFT, false, false);
+                Runnable press = () -> client.sendKey(special, false, ext);
+                press.run();
+                if (special != 0x14 && special != 0x90 && special != 0x91) startRepeat(code, press); // no repetir los Bloq
+            } else {
+                stopRepeat(code);
+                client.sendKey(special, true, ext);
+                if (withShift) client.sendKey(VK_SHIFT, true, false);
+            }
             return true;
         }
         if (shortcut) {
             int vk = letterOrDigitVk(code);
             if (vk != 0) {
                 boolean withShift = e.isShiftPressed();
-                if (down) { if (withShift) client.sendKey(VK_SHIFT, false, false); client.sendKey(vk, false, false); }
-                else { client.sendKey(vk, true, false); if (withShift) client.sendKey(VK_SHIFT, true, false); }
+                if (down) {
+                    if (withShift) client.sendKey(VK_SHIFT, false, false);
+                    Runnable press = () -> client.sendKey(vk, false, false);
+                    press.run();
+                    startRepeat(code, press);
+                } else {
+                    stopRepeat(code);
+                    client.sendKey(vk, true, false);
+                    if (withShift) client.sendKey(VK_SHIFT, true, false);
+                }
                 return true;
             }
         }
-        if (!down) return true;
+        if (!down) { stopRepeat(code); return true; }
         int uc = e.getUnicodeChar(e.getMetaState());
         if (uc == 0) return false;
         if ((uc & KeyCharacterMap.COMBINING_ACCENT) != 0) {   // tecla muerta del teclado del tablet
@@ -146,12 +189,15 @@ final class KeyForwarder {
             pendingAccent = 0;
             if (c != 0) uc = c;
         }
-        typeChar(uc);
+        final int ch = uc;
+        typeChar(ch);
+        startRepeat(code, () -> typeChar(ch));
         return true;
     }
 
     /** Suelta los modificadores que pudieran quedar pulsados en el PC. */
     void releaseAll() {
+        stopRepeat();
         for (int vk : new int[] {VK_LCTRL, VK_RCTRL, VK_LALT, VK_RALT, VK_SHIFT, 0xA1, VK_LWIN, VK_RWIN})
             client.sendKey(vk, true, vk == VK_RCTRL || vk == VK_RALT || vk == VK_LWIN || vk == VK_RWIN);
         pendingAccent = 0;

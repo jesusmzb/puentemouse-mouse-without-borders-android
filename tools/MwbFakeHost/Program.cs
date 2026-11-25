@@ -236,6 +236,12 @@ if (field != null)
     // H mayúscula = Shift+H; @ en latinoamericano = Ctrl izq + Alt der + Q (AltGr)
     Check("teclado del tablet → teclas de Windows según el teclado del PC",
         seq.Contains("+A0 +48 -48 -A0") && seq.Contains("+4F -4F") && seq.Contains("+A2 +A5 +51 -51 -A5 -A2"), seq);
+    s.Clear();
+    Shell("input keyevent --duration 1300 KEYCODE_DEL");                 // mantener Borrar
+    Thread.Sleep(600);
+    var allKeys = s.Drain(p => p.Type == 122);
+    var backs = allKeys.Where(p => p.Vk == 0x08 && (p.KFlags & 0x80) == 0).ToList();
+    Check("mantener una tecla la repite en el PC", backs.Count >= 8, $"{backs.Count} pulsaciones de Retroceso; teclas: " + string.Join(" ", allKeys.Take(12).Select(p => p.Vk.ToString("X2") + ((p.KFlags & 0x80) != 0 ? "↑" : "↓"))));
     s.Send(new Pkt { Type = 121, Des = tabletId, X = 300, Y = 30000, Wheel = (int)tabletId }); // NextMachine → tablet
     Thread.Sleep(1200);
     Check("el PC devuelve el control al tablet (borde)", LogHas("el PC devuelve el control al tablet") && !Top().Contains("ControlActivity"), LastLog("devuelve"));

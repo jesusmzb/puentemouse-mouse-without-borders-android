@@ -385,7 +385,7 @@ final class MwbClient {
 
     /** Envía en segundo plano (desde la interfaz no se puede usar la red). */
     private void post(Mwb.Packet p) {
-        if (!trusted || pcId == 0) return;
+        if (!trusted || pcId == 0) { if (BuildConfig.DEBUG) Log.i(TAG, "descartado tipo " + p.type() + " trusted=" + trusted + " pc=" + pcId); return; }
         try { out.execute(() -> send(p)); } catch (Exception ignored) { }
     }
 

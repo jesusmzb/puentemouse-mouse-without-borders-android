@@ -125,8 +125,7 @@ public class ControlActivity extends AppCompatActivity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (BuildConfig.DEBUG) android.util.Log.i("MwbKeys", "actividad " + KeyEvent.keyCodeToString(e.getKeyCode()) + " " + e.getAction() + " t=" + e.getEventTime());
-        if (keys != null && e.getSource() != 0 && (e.getSource() & android.view.InputDevice.SOURCE_KEYBOARD) != 0
-                && !isSystemKey(e.getKeyCode())) {
+        if (keys != null && !isSystemKey(e.getKeyCode())) {
             if (keys.onKey(e)) return true;
         }
         return super.dispatchKeyEvent(e);

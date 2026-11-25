@@ -93,7 +93,7 @@ public class MainActivity extends AppCompatActivity {
         if (BuildConfig.DEBUG) setupDebugLogging();
     }
 
-    @Override protected void onResume() { super.onResume(); h.post(tick); }
+    @Override protected void onResume() { super.onResume(); lastScreenLogged = ""; h.post(tick); }
     @Override protected void onPause() { super.onPause(); h.removeCallbacks(tick); }
 
     private void limitWidth() {
