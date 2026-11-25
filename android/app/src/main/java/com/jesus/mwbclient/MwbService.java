@@ -23,6 +23,8 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -48,6 +50,11 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
     static volatile boolean controlled;
     static volatile String pcName = "";
 
+    private FloatingPad floating;
+    private View edgeView;
+    private char edgeSide;
+    private boolean edgeArmed = true;
+    private long lastEdge;
     private int offlineCount;
     private long lastRediscovery;
 
@@ -110,7 +117,9 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
         clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         clipboard.addPrimaryClipChangedListener(this::onLocalClipChanged);
         keys = new KeyTranslator(this, Settings.layout(this));
+        floating = new FloatingPad(this, wm);
         reconnect();
+        main.post(edgeTick);
         Log.i(TAG, "servicio conectado " + sw + "x" + sh);
     }
 
@@ -145,6 +154,9 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
 
     private void shutdown() {
         instance = null;
+        if (main != null) main.removeCallbacks(edgeTick);
+        removeEdge();
+        if (floating != null) floating.hide();
         if (client != null) { client.stop(); client = null; }
         setSoftKeyboardHidden(false);
         hideCursor();
@@ -210,6 +222,89 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
         if (s != null) s.main.post(s::deactivate);
     }
 
+    // ---------------------------------------------------------------- mouse del tablet → PC por el borde
+
+    /** Revisa cada 2 s dónde debe estar la franja del borde (depende de la matriz del PC). */
+    private final Runnable edgeTick = new Runnable() {
+        @Override public void run() { updateEdge(); main.postDelayed(this, 2000); }
+    };
+
+    static void onControlEnded() {
+        MwbService s = instance;
+        if (s != null) s.main.post(s::updateEdge);
+    }
+
+    private void updateEdge() {
+        MwbClient c = client;
+        char side = c != null && c.isConnected() ? c.sideFromPc() : 0;
+        char tabletEdge = side == 'R' ? 'L' : side == 'L' ? 'R' : side == 'D' ? 'U' : side == 'U' ? 'D' : 0;
+        boolean want = tabletEdge != 0 && ControlActivity.active == null
+                && Settings.prefs(this).getBoolean(Settings.EDGE_SWITCH, true);
+        if (!want) { removeEdge(); return; }
+        if (edgeView != null && edgeSide == tabletEdge) return;
+        removeEdge();
+        edgeSide = tabletEdge;
+        boolean vertical = tabletEdge == 'L' || tabletEdge == 'R';
+        int thick = 2;
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(
+                vertical ? thick : WindowManager.LayoutParams.MATCH_PARENT,
+                vertical ? WindowManager.LayoutParams.MATCH_PARENT : thick,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSPARENT);
+        p.gravity = tabletEdge == 'L' ? Gravity.LEFT | Gravity.TOP : tabletEdge == 'R' ? Gravity.RIGHT | Gravity.TOP
+                : tabletEdge == 'U' ? Gravity.TOP | Gravity.LEFT : Gravity.BOTTOM | Gravity.LEFT;
+        if (Build.VERSION.SDK_INT >= 30) p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        View v = new View(this);
+        v.setOnHoverListener((view, e) -> onEdgeHover(e));
+        try { wm.addView(v, p); edgeView = v; } catch (Exception e) { Log.w(TAG, "sin franja de borde: " + e); }
+    }
+
+    private void removeEdge() {
+        if (edgeView != null) { try { wm.removeView(edgeView); } catch (Exception ignored) { } edgeView = null; }
+    }
+
+    /** El puntero de un mouse del tablet tocó el borde que da al PC. */
+    private boolean onEdgeHover(MotionEvent e) {
+        if (!e.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) return false;
+        int a = e.getActionMasked();
+        if (a == MotionEvent.ACTION_HOVER_EXIT) { edgeArmed = true; return true; }
+        long now = SystemClock.uptimeMillis();
+        if (!edgeArmed || now - lastEdge < 800 || ControlActivity.active != null) return true;
+        MwbClient c = client;
+        if (c == null || !c.isConnected()) return true;
+        edgeArmed = false;
+        lastEdge = now;
+        boolean vertical = edgeSide == 'L' || edgeSide == 'R';
+        float frac = vertical ? e.getRawY() / Math.max(1, sh - 1) : e.getRawX() / Math.max(1, sw - 1);
+        int along = Math.round(clamp(frac, 0, 1) * 65535);
+        int inset = 400; // un poco dentro del borde del PC, para no rebotar
+        int x, y;
+        switch (edgeSide) {
+            case 'L': x = 65535 - inset; y = along; break;   // tablet a la derecha del PC
+            case 'R': x = inset; y = along; break;
+            case 'U': x = along; y = 65535 - inset; break;   // tablet debajo del PC
+            default: x = along; y = inset; break;
+        }
+        deactivate();
+        c.sendMouseAbsolute(x, y);
+        startActivity(new android.content.Intent(this, CaptureActivity.class)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        event("mouse del tablet → PC por el borde");
+        return true;
+    }
+
+    // ---------------------------------------------------------------- touchpad flotante
+
+    static boolean toggleFloatingPad() {
+        MwbService s = instance;
+        MwbClient c = connectedClient();
+        if (s == null || c == null) return false;
+        s.main.post(() -> { if (s.floating.isShown()) s.floating.hide(); else s.floating.show(c); });
+        return true;
+    }
+
     @Override
     public void onNextMachine(int nextId) {
         MwbClient c = client;
@@ -228,6 +323,7 @@ public class MwbService extends AccessibilityService implements MwbClient.Listen
         if (BuildConfig.DEBUG) Log.i(TAG, "onKeyEvent " + e);
         ControlActivity ca = ControlActivity.active;
         if (ca != null) return ca.onFilteredKey(e);
+        if (floating != null && floating.keyboardToPc() && floating.keys() != null) return floating.keys().onKey(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_P
                 && e.isCtrlPressed() && e.isAltPressed() && connectedClient() != null) {
             startActivity(new android.content.Intent(this, ControlActivity.class)

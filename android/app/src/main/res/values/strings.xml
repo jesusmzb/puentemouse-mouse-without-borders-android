@@ -146,7 +146,17 @@
     <string name="control_exit">Salir</string>
     <string name="control_pad_desc">Touchpad para controlar el PC</string>
     <string name="home_control">Controlar el PC desde el tablet</string>
-    <string name="home_control_sub">Usa la pantalla del tablet como touchpad, o el mouse y el teclado conectados al tablet. Atajo desde cualquier app: Ctrl + Alt + P en un teclado físico.</string>
+    <string name="home_control_sub">Usa la pantalla del tablet como touchpad (completo o flotante, encima de otras apps), o el mouse y el teclado conectados al tablet. Atajo con teclado físico: Ctrl + Alt + P.</string>
+
+    <string name="pad_title">Touchpad del PC</string>
+    <string name="pad_keyboard">Escribir en el PC con el teclado del tablet</string>
+    <string name="pad_close">Cerrar el touchpad flotante</string>
+    <string name="pad_resize">Arrastra para cambiar el tamaño</string>
+    <string name="home_control_full">Pantalla completa</string>
+    <string name="home_control_floating">Touchpad flotante</string>
+    <string name="home_edge">Pasar al PC con un mouse conectado al tablet</string>
+    <string name="home_edge_sub">Lleva el puntero del tablet al borde que da al PC, como en Windows.</string>
+    <string name="capture_chip">Controlando el PC con el mouse · Vuelve por el borde del PC o toca la pantalla</string>
 
     <!-- estados de conexión (los usa el servicio) -->
     <string name="st_preparing">Preparando la conexión…</string>

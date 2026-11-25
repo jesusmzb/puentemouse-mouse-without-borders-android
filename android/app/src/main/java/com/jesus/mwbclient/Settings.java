@@ -22,7 +22,7 @@ final class Settings {
     private Settings() { }
 
     static final String HOST = "host", PC_NAME = "pc_name", PORT = "port", LAYOUT = "layout", NAME = "name",
-            MACHINE_ID = "machine_id", ONBOARDED = "onboarded", CONSENT = "a11y_consent";
+            MACHINE_ID = "machine_id", ONBOARDED = "onboarded", CONSENT = "a11y_consent", EDGE_SWITCH = "edge_switch";
     private static final String KEY_ENC = "key_enc", KEY_PLAIN_OLD = "key";
     private static final String KS_ALIAS = "mwb_security_key";
 

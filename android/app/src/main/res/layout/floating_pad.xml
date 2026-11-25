@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Touchpad flotante (lo dibuja el servicio de accesibilidad encima de cualquier app). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/floating_pad_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- barra: arrastrar para mover -->
+        <LinearLayout
+            android:id="@+id/padHeader"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/pad_title"
+                android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+            <ImageButton
+                android:id="@+id/padKeyboard"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/pad_keyboard"
+                android:src="@drawable/ic_keyboard" />
+
+            <ImageButton
+                android:id="@+id/padClose"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/pad_close"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+
+        <view
+            class="com.jesus.mwbclient.ControlActivity$TouchpadView"
+            android:id="@+id/padSurface"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_margin="6dp"
+            android:background="@drawable/floating_pad_surface"
+            android:contentDescription="@string/control_pad_desc" />
+    </LinearLayout>
+
+    <!-- esquina: arrastrar para cambiar el tamaño -->
+    <ImageView
+        android:id="@+id/padResize"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="bottom|end"
+        android:contentDescription="@string/pad_resize"
+        android:padding="8dp"
+        android:src="@drawable/ic_resize" />
+</FrameLayout>

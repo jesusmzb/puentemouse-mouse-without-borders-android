@@ -400,6 +400,15 @@ final class MwbClient {
         post(p);
     }
 
+    /** Coloca el puntero del PC en x,y (0..65535 de su pantalla principal). */
+    void sendMouseAbsolute(int x, int y) {
+        Mwb.Packet p = new Mwb.Packet(Mwb.MOUSE, pcId);
+        p.x(x);
+        p.y(y);
+        p.putInt(28, Mwb.WM_MOUSEMOVE);
+        post(p);
+    }
+
     /** Botón o rueda en la posición actual del puntero del PC. */
     void sendMouseEvent(int wm, int wheel) {
         Mwb.Packet p = new Mwb.Packet(Mwb.MOUSE, pcId);

@@ -80,7 +80,14 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.rowPc).setOnClickListener(v -> step(OnboardingActivity.FIND));
         findViewById(R.id.rowKey).setOnClickListener(v -> step(OnboardingActivity.KEY));
         findViewById(R.id.rowName).setOnClickListener(v -> changeName());
-        findViewById(R.id.controlCard).setOnClickListener(v -> startActivity(new Intent(this, ControlActivity.class)));
+        findViewById(R.id.controlFull).setOnClickListener(v -> startActivity(new Intent(this, ControlActivity.class)));
+        findViewById(R.id.controlFloating).setOnClickListener(v -> {
+            if (MwbService.toggleFloatingPad()) moveTaskToBack(true);   // el touchpad queda flotando sobre las apps
+            else android.widget.Toast.makeText(this, R.string.control_not_connected, android.widget.Toast.LENGTH_LONG).show();
+        });
+        com.google.android.material.materialswitch.MaterialSwitch edge = findViewById(R.id.edgeSwitch);
+        edge.setChecked(Settings.prefs(this).getBoolean(Settings.EDGE_SWITCH, true));
+        edge.setOnCheckedChangeListener((b2, on) -> { Settings.prefs(this).edit().putBoolean(Settings.EDGE_SWITCH, on).apply(); MwbService.onControlEnded(); });
         setupLayoutPicker();
         if (BuildConfig.DEBUG) setupDebugLogging();
     }

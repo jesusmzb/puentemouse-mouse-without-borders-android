@@ -29,4 +29,13 @@
         <item name="colorSurfaceContainerHigh">@color/md_surfaceContainerHigh</item>
         <item name="colorSurfaceContainerHighest">@color/md_surfaceContainerHighest</item>
     </style>
+
+    <!-- modo captura del mouse: transparente, se sigue viendo lo que hay debajo -->
+    <style name="Theme.PuenteMouse.Capture">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

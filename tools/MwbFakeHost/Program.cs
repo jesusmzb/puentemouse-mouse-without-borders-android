@@ -133,6 +133,7 @@ if (field != null)
     Thread.Sleep(800);
     var text = FieldText("campo_prueba");
     Check("texto escrito: \"Hola ñ á @\"", text == "Hola ñ á @", $"\"{text}\"");
+    if (text != "Hola ñ á @" && Environment.GetEnvironmentVariable("MWB_KEYLOG") is string keyLog) File.WriteAllText(keyLog, Shell("logcat -d -v time"));
 
     // ---------------------------------------------------------------- 5. portapapeles PC → tablet
     Console.WriteLine("5) portapapeles");

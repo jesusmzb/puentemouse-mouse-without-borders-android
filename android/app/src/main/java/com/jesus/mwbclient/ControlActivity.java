@@ -35,11 +35,16 @@ public class ControlActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        setContentView(R.layout.activity_control);
+        boolean capture = this instanceof CaptureActivity;
+        setContentView(capture ? R.layout.activity_capture : R.layout.activity_control);
         pad = findViewById(R.id.touchpad);
         hint = findViewById(R.id.controlHint);
-        findViewById(R.id.exit).setOnClickListener(v -> finish());
-        findViewById(R.id.keyboardButton).setOnClickListener(v -> toggleKeyboard());
+        if (capture) {
+            pad.exitOnTouch = this::finish;   // tocar la pantalla devuelve el tablet
+        } else {
+            findViewById(R.id.exit).setOnClickListener(v -> finish());
+            findViewById(R.id.keyboardButton).setOnClickListener(v -> toggleKeyboard());
+        }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { finish(); }
         });
@@ -59,7 +64,7 @@ public class ControlActivity extends AppCompatActivity {
         pad.setClient(client, keys);
         active = this;
         MwbService.onControlStarted();
-        hint.setText(getString(R.string.control_hint, sideText()));
+        if (!(this instanceof CaptureActivity)) hint.setText(getString(R.string.control_hint, sideText()));
     }
 
     @Override
@@ -68,6 +73,13 @@ public class ControlActivity extends AppCompatActivity {
         if (keys != null) keys.releaseAll();
         pad.releaseButtons();
         if (active == this) active = null;
+        if (this instanceof CaptureActivity && !isFinishing()) finish();  // al perder el foco se vuelve al tablet
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        MwbService.onControlEnded();
     }
 
     @Override
@@ -102,14 +114,16 @@ public class ControlActivity extends AppCompatActivity {
 
     private void toggleKeyboard() {
         InputMethodManager imm = getSystemService(InputMethodManager.class);
+        pad.setImeEnabled(true);
         pad.requestFocus();
-        imm.showSoftInput(pad, 0);
+        pad.post(() -> imm.showSoftInput(pad, 0));
     }
 
     // ---------------------------------------------------------------- teclado físico
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (BuildConfig.DEBUG) android.util.Log.i("MwbKeys", "actividad " + KeyEvent.keyCodeToString(e.getKeyCode()) + " " + e.getAction() + " t=" + e.getEventTime());
         if (keys != null && e.getSource() != 0 && (e.getSource() & android.view.InputDevice.SOURCE_KEYBOARD) != 0
                 && !isSystemKey(e.getKeyCode())) {
             if (keys.onKey(e)) return true;
@@ -124,6 +138,7 @@ public class ControlActivity extends AppCompatActivity {
 
     /** Tecla física recibida por el servicio de accesibilidad (llega antes que los atajos de Android). */
     boolean onFilteredKey(KeyEvent e) {
+        if (BuildConfig.DEBUG) android.util.Log.i("MwbKeys", "filtro " + KeyEvent.keyCodeToString(e.getKeyCode()) + " " + e.getAction() + " t=" + e.getEventTime());
         if (keys == null || isSystemKey(e.getKeyCode())) return false;
         return keys.onKey(e);
     }
@@ -140,6 +155,7 @@ public class ControlActivity extends AppCompatActivity {
         private int maxFingers;
         private boolean moved, dragging, scrolling;
         private int buttons;   // botones del mouse físico pulsados
+        Runnable exitOnTouch;  // modo captura: tocar la pantalla sale
 
         public TouchpadView(Context c, AttributeSet a) {
             super(c, a);
@@ -163,6 +179,10 @@ public class ControlActivity extends AppCompatActivity {
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
+            if (exitOnTouch != null) {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN && !e.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) exitOnTouch.run();
+                return true;
+            }
             if (client == null) return true;
             int n = e.getPointerCount();
             float x = 0, y = 0;
@@ -280,11 +300,26 @@ public class ControlActivity extends AppCompatActivity {
 
         // ------------------------------------------------ teclado en pantalla
 
+        /**
+         * Sólo con el botón Teclado el touchpad recibe el teclado en pantalla. Si no, el teclado de
+         * Android se quedaría con las teclas físicas y las mandaría luego como texto, desordenadas.
+         */
+        private boolean imeEnabled;
+
+        void setImeEnabled(boolean on) {
+            if (imeEnabled == on) return;
+            imeEnabled = on;
+            InputMethodManager imm = getContext().getSystemService(InputMethodManager.class);
+            imm.restartInput(this);
+            if (!on) imm.hideSoftInputFromWindow(getWindowToken(), 0);
+        }
+
         @Override
-        public boolean onCheckIsTextEditor() { return true; }
+        public boolean onCheckIsTextEditor() { return imeEnabled; }
 
         @Override
         public InputConnection onCreateInputConnection(EditorInfo out) {
+            if (!imeEnabled) return null;
             out.inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
             out.imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN | EditorInfo.IME_ACTION_NONE;
             return new BaseInputConnection(this, false) {
