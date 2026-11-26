@@ -124,7 +124,7 @@
                                 android:text="@string/matrix_title"
                                 android:textAppearance="?attr/textAppearanceLabelLarge" />
 
-                            <com.jesus.mwbclient.MatrixView
+                            <com.jesusmzb.puentemouse.MatrixView
                                 android:id="@+id/matrix"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"

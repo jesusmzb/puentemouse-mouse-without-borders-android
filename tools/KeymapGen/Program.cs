@@ -1,15 +1,15 @@
-// Genera android/app/src/main/java/com/jesus/mwbclient/Keymaps.java a partir de las
+// Genera android/app/src/main/java/com/jesusmzb/puentemouse/Keymaps.java a partir de las
 // distribuciones de teclado de Windows (ToUnicodeEx), para traducir los códigos VK que
 // manda Mouse Without Borders a caracteres en el tablet.
 using System.Runtime.InteropServices;
 using System.Text;
 
 var layouts = new (string Name, string Klid)[] { ("LATAM", "0000080A"), ("SPAIN", "0000040A"), ("US", "00000409") };
-var outPath = args.Length > 0 ? args[0] : Path.Combine("..", "..", "android", "app", "src", "main", "java", "com", "jesus", "mwbclient", "Keymaps.java");
+var outPath = args.Length > 0 ? args[0] : Path.Combine("..", "..", "android", "app", "src", "main", "java", "com", "jesusmzb", "puentemouse", "Keymaps.java");
 
 var before = new HashSet<IntPtr>(GetLayouts());
 var sb = new StringBuilder();
-sb.AppendLine("package com.jesus.mwbclient;");
+sb.AppendLine("package com.jesusmzb.puentemouse;");
 sb.AppendLine();
 sb.AppendLine("// GENERADO por tools/KeymapGen (ToUnicodeEx de Windows). No editar a mano.");
 sb.AppendLine("final class Keymaps {");

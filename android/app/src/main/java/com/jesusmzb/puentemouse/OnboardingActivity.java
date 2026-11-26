@@ -1,4 +1,4 @@
-package com.jesus.mwbclient;
+package com.jesusmzb.puentemouse;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;

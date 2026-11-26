@@ -31,7 +31,7 @@ TcpListener Listen(int basePort)
 }
 Shell("logcat -c");
 // tamaño de pantalla según el servicio; de paso se aparca la conexión en un puerto sin nadie
-Shell($"am start --activity-clear-top --activity-single-top -n com.jesus.mwbclient/.MainActivity --es host 127.0.0.1 --ei port 25900 --es key {TestKey} --es name TABLET-PRUEBA");
+Shell($"am start --activity-clear-top --activity-single-top -n com.jesusmzb.puentemouse/.MainActivity --es host 127.0.0.1 --ei port 25900 --es key {TestKey} --es name TABLET-PRUEBA");
 Match size = Match.Empty;
 for (int i = 0; i < 20 && !size.Success; i++) { Thread.Sleep(500); size = Regex.Matches(Log(), @"pantalla=(\d+)x(\d+)").LastOrDefault() ?? Match.Empty; }
 if (!size.Success) { Console.WriteLine("¿Está activo el servicio de accesibilidad MWB Client?"); return 2; }
@@ -42,7 +42,7 @@ Console.WriteLine($"tablet {serial}, pantalla {sw}x{sh}");
 // ---------------------------------------------------------------- 1. clave equivocada
 Console.WriteLine("1) clave equivocada");
 var l1 = Listen(BasePort);
-Shell($"am start --activity-clear-top --activity-single-top -n com.jesus.mwbclient/.MainActivity --es host 127.0.0.1 --ei port {BasePort} --es key WrongKey12345678 --es name TABLET-PRUEBA --es layout LATAM");
+Shell($"am start --activity-clear-top --activity-single-top -n com.jesusmzb.puentemouse/.MainActivity --es host 127.0.0.1 --ei port {BasePort} --es key WrongKey12345678 --es name TABLET-PRUEBA --es layout LATAM");
 using (var bad = new Session(l1.AcceptTcpClient(), TestKey))
 {
     bad.Start();
@@ -57,7 +57,7 @@ l1.Stop();
 Console.WriteLine("2) handshake con la clave buena");
 Shell("logcat -c");
 var listener = Listen(BasePort + 100);
-Shell($"am start --activity-clear-top --activity-single-top -n com.jesus.mwbclient/.MainActivity --es host 127.0.0.1 --ei port {BasePort + 100} --es key {TestKey} --es name TABLET-PRUEBA --es layout LATAM");
+Shell($"am start --activity-clear-top --activity-single-top -n com.jesusmzb.puentemouse/.MainActivity --es host 127.0.0.1 --ei port {BasePort + 100} --es key {TestKey} --es name TABLET-PRUEBA --es layout LATAM");
 var s = new Session(listener.AcceptTcpClient(), TestKey);
 s.Start();
 var ack = s.WaitFor(p => p.Type == 127, 15000);
@@ -75,7 +75,7 @@ s.Send(new Pkt { Type = 20, Des = 255, Name = "FAKEHOST" });
 
 // ---------------------------------------------------------------- 3. mouse
 Console.WriteLine("3) mouse: tocar el campo de prueba de la app");
-Shell("am start --activity-clear-top --activity-single-top -n com.jesus.mwbclient/.MainActivity");
+Shell("am start --activity-clear-top --activity-single-top -n com.jesusmzb.puentemouse/.MainActivity");
 s.Send(new Pkt { Type = 77, Des = tabletId }); // MachineSwitched: el tablet oculta el teclado en pantalla
 Thread.Sleep(1500);                              // y la ventana se reacomoda
 field = FindNode("campo_prueba");
@@ -110,7 +110,7 @@ if (field != null)
     int moves = Regex.Matches(Log(), "ACTION_MOVE").Count;
     Check("arrastre en tiempo real", LogHas("arrastre ") && moves >= 5 && LogHas("ACTION_UP") && !LogHas("cancelado por el sistema\n"), $"{moves} ACTION_MOVE · {LastLog("arrastre")} · {LastLog("toque")} · {LastLog("cancelado")}");
     if (Environment.GetEnvironmentVariable("MWB_DRAGLOG") is string dragLog) File.WriteAllText(dragLog, Shell("logcat -d -v time"));
-    Shell("am start --activity-clear-top --activity-single-top -n com.jesus.mwbclient/.MainActivity");
+    Shell("am start --activity-clear-top --activity-single-top -n com.jesusmzb.puentemouse/.MainActivity");
     Thread.Sleep(800);
     Mouse(0x200, fx, fy); Mouse(0x201, fx, fy); Thread.Sleep(60); Mouse(0x202, fx, fy);
     Thread.Sleep(600);
@@ -181,19 +181,19 @@ if (field != null)
     Check("Bajar volumen (tecla multimedia)", v2 == v1 - 1 || (v1 == v2 && v1 == 0), $"{v1} → {v2}");
     Shell("input keyevent KEYCODE_BACK"); Thread.Sleep(300); // cierra el panel de volumen si quedó abierto
 
-    Shell("am start --activity-clear-top --activity-single-top -n com.jesus.mwbclient/.MainActivity"); Thread.Sleep(1000);
+    Shell("am start --activity-clear-top --activity-single-top -n com.jesusmzb.puentemouse/.MainActivity"); Thread.Sleep(1000);
     Tap(0x5B); Thread.Sleep(1200);                                 // Win sola
     var afterWin = Top();
-    Check("Win = Inicio", !afterWin.Contains("mwbclient"), afterWin);
+    Check("Win = Inicio", !afterWin.Contains("puentemouse"), afterWin);
     Combo(0xA4, 0x09); Thread.Sleep(2000);                         // Alt+Tab
     Check("Alt+Tab = Recientes", LogHas("Alt+Tab → Recientes"), Focus());
     Tap(0x1B); Thread.Sleep(800);
     Combo(0x5B, 0x09); Thread.Sleep(1500);                         // Win+Tab
     var recents = Focus() + " " + Top();
-    Check("Win+Tab = Recientes", LogHas("Win+Tab → Recientes") && !Top().Contains("mwbclient"), recents);
+    Check("Win+Tab = Recientes", LogHas("Win+Tab → Recientes") && !Top().Contains("puentemouse"), recents);
     Tap(0x1B); Thread.Sleep(1000);                                 // Esc
     Check("Esc = Atrás", LogHas("Esc → Atrás"));
-    Shell("am start --activity-clear-top --activity-single-top -n com.jesus.mwbclient/.MainActivity"); Thread.Sleep(1000);
+    Shell("am start --activity-clear-top --activity-single-top -n com.jesusmzb.puentemouse/.MainActivity"); Thread.Sleep(1000);
     Tap(0x70); Thread.Sleep(1200);                                 // F1
     var shade = Focus();
     Check("F1 = Notificaciones", shade.Contains("NotificationShade") || shade.Contains("StatusBar"), shade);
@@ -205,7 +205,7 @@ if (field != null)
     Combo(0x5B, 0x45); Thread.Sleep(300);                          // Win+E: no debe escribir nada
     Check("Win+otra tecla no escribe en el campo", FieldText("campo_prueba")?.EndsWith("e") != true, FieldText("campo_prueba") ?? "");
     Tap(0xB3); Thread.Sleep(300);                                  // Reproducir/pausa
-    Shell("am start --activity-clear-top --activity-single-top -n com.jesus.mwbclient/.MainActivity"); Thread.Sleep(800);
+    Shell("am start --activity-clear-top --activity-single-top -n com.jesusmzb.puentemouse/.MainActivity"); Thread.Sleep(800);
 
     s.Send(new Pkt { Type = 50, Des = tabletId }); // HideMouse
     Thread.Sleep(500);
@@ -214,7 +214,7 @@ if (field != null)
     // ---------------------------------------------------------------- 8. control inverso: tablet → PC
     Console.WriteLine("8) el tablet controla el PC");
     s.Clear();
-    Shell("am start --activity-clear-top --activity-single-top -n com.jesus.mwbclient/.MainActivity --ez open_control true");
+    Shell("am start --activity-clear-top --activity-single-top -n com.jesusmzb.puentemouse/.MainActivity --ez open_control true");
     Thread.Sleep(1500);
     Shell($"input swipe {sw / 2} {sh / 2} {sw / 2 + 300} {sh / 2 + 100} 300");
     Thread.Sleep(500);

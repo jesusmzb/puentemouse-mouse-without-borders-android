@@ -6,7 +6,7 @@
     android:background="?attr/colorSurfaceContainerLowest">
 
     <view
-        class="com.jesus.mwbclient.ControlActivity$TouchpadView"
+        class="com.jesusmzb.puentemouse.ControlActivity$TouchpadView"
         android:id="@+id/touchpad"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

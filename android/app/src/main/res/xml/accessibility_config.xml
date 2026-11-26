@@ -11,5 +11,5 @@
     android:canPerformGestures="true"
     android:canRetrieveWindowContent="true"
     android:isAccessibilityTool="false"
-    android:settingsActivity="com.jesus.mwbclient.MainActivity"
+    android:settingsActivity="com.jesusmzb.puentemouse.MainActivity"
     android:notificationTimeout="100" />

@@ -8,11 +8,11 @@ def signingFile = rootProject.file('../signing/keystore.properties')
 if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
 
 android {
-    namespace 'com.jesus.mwbclient'
+    namespace 'com.jesusmzb.puentemouse'
     compileSdk 37
 
     defaultConfig {
-        applicationId 'com.jesus.mwbclient'
+        applicationId 'com.jesusmzb.puentemouse'
         minSdk 26
         targetSdk 36
         versionCode 2

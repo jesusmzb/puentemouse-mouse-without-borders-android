@@ -1,4 +1,4 @@
-package com.jesus.mwbclient;
+package com.jesusmzb.puentemouse;
 
 import android.content.Context;
 import android.content.res.TypedArray;

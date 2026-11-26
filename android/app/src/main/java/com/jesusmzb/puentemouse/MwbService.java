@@ -1,4 +1,4 @@
-package com.jesus.mwbclient;
+package com.jesusmzb.puentemouse;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;

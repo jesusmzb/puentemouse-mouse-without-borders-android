@@ -1,4 +1,4 @@
-package com.jesus.mwbclient;
+package com.jesusmzb.puentemouse;
 
 /**
  * El mouse conectado al tablet pasó al PC por el borde: ventana transparente que captura el mouse

@@ -1,4 +1,4 @@
-package com.jesus.mwbclient;
+package com.jesusmzb.puentemouse;
 
 import android.content.Intent;
 import android.net.Uri;
@@ -338,7 +338,7 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------------------------------------------------------------- sólo para la prueba automática (debug)
 
-    /** am start -n com.jesus.mwbclient/.MainActivity --es host IP --es key CLAVE [--es name X] [--ei port N] [--es layout LATAM] */
+    /** am start -n com.jesusmzb.puentemouse/.MainActivity --es host IP --es key CLAVE [--es name X] [--ei port N] [--es layout LATAM] */
     private void applyDebugExtras(Intent i) {
         if (i == null || i.getExtras() == null || !i.hasExtra("host")) return;
         android.content.SharedPreferences.Editor e = Settings.prefs(this).edit();

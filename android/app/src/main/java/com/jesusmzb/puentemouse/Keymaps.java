@@ -1,4 +1,4 @@
-package com.jesus.mwbclient;
+package com.jesusmzb.puentemouse;
 
 // GENERADO por tools/KeymapGen (ToUnicodeEx de Windows). No editar a mano.
 final class Keymaps {
